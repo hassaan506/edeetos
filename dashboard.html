@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Dashboard - EDEETOS</title>
-    
+    <title>Dashboard - EDEETOS</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="global.css">
     <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
@@ -16,192 +17,524 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- === DASHBOARD NAVIGATION === -->
-    <nav class="dashboard-nav glass-panel">
+    <!-- === TOP NAVIGATION === -->
+    <nav class="dashboard-nav">
         <div class="nav-inner">
             <div class="nav-logo-box">
                 <a href="index.html" class="nav-logo">EDEETOS.</a>
+                <span class="nav-divider">|</span>
+                <span class="nav-subtitle">Dashboard</span>
             </div>
-            
-            <button id="mobile-menu-btn" class="hamburger-btn">
+
+            <button id="mobile-menu-btn" class="hamburger-btn" aria-label="Open Menu">
                 <i class="fas fa-bars"></i>
             </button>
 
             <div class="nav-actions" id="nav-actions-menu">
-                <button id="close-menu-btn" class="close-sidebar-btn">&times;</button>
-                
-                <button id="dark-mode-toggle" class="icon-btn theme-toggle-btn">
-                    <i class="fas fa-moon"></i>
+                <button id="close-menu-btn" class="close-sidebar-btn" aria-label="Close Menu">&times;</button>
+
+                <button id="btn-mentor-status" class="nav-pill view-hidden">
+                    <span class="status-icon"><i class="fa-solid fa-circle text-muted"></i></span>
+                    <span class="status-text">Offline</span>
                 </button>
-                <button id="btn-mentor-status" class="view-hidden">
-                    <span class="status-icon"><i class="fa-solid fa-circle text-muted"></i></span> <span class="status-text">Offline</span>
-                </button>
-                <button id="btn-admin-panel" class="view-hidden">
+                <button id="btn-admin-panel" class="nav-pill view-hidden">
                     <i class="fa-solid fa-shield"></i> Admin
                 </button>
-                <button id="btn-reports-panel" class="view-hidden">
-                    <i class="fa-solid fa-chart-simple"></i> Progress Report
+                <button id="btn-reports-panel" class="nav-pill view-hidden">
+                    <i class="fa-solid fa-chart-simple"></i> Reports
                 </button>
-                <a href="notes.html" id="btn-open-notes">
+                <a href="notes.html" id="btn-open-notes" class="nav-pill">
                     <i class="fa-solid fa-file-lines"></i> Notes
                 </a>
-                <button id="btn-open-profile">
+                <button id="btn-open-profile" class="nav-pill">
                     <i class="fa-solid fa-user"></i> Profile
                 </button>
-                <button id="btn-open-premium" class="btn-nav-premium">
+                <button id="btn-open-premium" class="nav-pill btn-nav-premium">
                     <i class="fa-solid fa-crown"></i> Premium
                 </button>
-                <button id="logout-btn">
-                    Log Out
+                <button id="dark-mode-toggle" class="icon-btn theme-toggle-btn" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="logout-btn" class="nav-pill nav-pill-danger">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
                 </button>
             </div>
         </div>
     </nav>
 
-    <section class="section-container">
-        <!-- === DYNAMIC TASK NOTIFICATIONS CONTAINER === -->
-        <div id="task-notify-container"></div>
+    <!-- === MAIN CONTAINER === -->
+    <main class="section-container">
 
-        <!-- === CENTERED USER WELCOME HEADER === -->
-        <div class="dashboard-header">
-            <div class="flex-align-center gap-10px mb-1">
-                <span class="status-badge badge-free" id="subscription-status">Free Tier</span>
-            </div>
-            <h1 class="welcome-header">
-                Welcome back, <span id="user-name" class="highlight-text">Doctor</span>
-            </h1>
-            
-            <div id="exam-countdown-container" class="view-hidden mt-1">
-                <span id="exam-countdown-badge" class="countdown-badge-danger">
-                    <i class="fas fa-stopwatch pulse-anim"></i> 
-                    <span id="exam-countdown-text">Calculating...</span>
-                </span>
-            </div>
-            
-            <p id="dash-subtitle" class="card-desc mt-1 font-bold text-muted" style="font-family: 'Courier New', monospace;">Your study materials and progress are ready.</p>
-        </div>
+        <!-- === ALERTS STACK (Assigned Tasks + Spaced Repetition) === -->
+        <div id="alerts-stack" class="alerts-stack">
+            <div id="task-notify-container"></div>
 
-        <!-- === MAIN DASHBOARD CARDS (BENTO GRID) === -->
-        <div class="course-dash-grid">
-            
-            <!-- SYSTEM TELEMETRY (Imported from Quiz Engine) -->
-            <div class="glass-panel feature-card telemetry-card">
-                <div class="stat-header"><i class="fas fa-chart-line" style="margin-right: 8px;"></i> Performance Metrics</div>
-                <div class="telemetry-grid">
-                    <div class="stat-box">
-                        <i class="fas fa-check-circle stat-icon text-emerald"></i>
-                        <div><div class="stat-value" id="stat-solved">0</div><div class="prog-stat-title">Solved</div></div>
+            <div id="sr-due-banner" class="sr-banner glass-panel view-hidden">
+                <div class="flex-align-center gap-15px">
+                    <div class="notify-icon-box notify-icon-warn">
+                        <i class="fas fa-sync-alt"></i>
                     </div>
-                    <div class="stat-box">
-                        <i class="fas fa-bullseye stat-icon text-blue"></i>
-                        <div><div class="stat-value" id="stat-accuracy">0%</div><div class="prog-stat-title">Accuracy</div></div>
-                    </div>
-                    <div class="stat-box">
-                        <i class="fas fa-times-circle stat-icon text-red"></i>
-                        <div><div class="stat-value" id="stat-mistakes">0</div><div class="prog-stat-title">Mistakes</div></div>
-                    </div>
-                    <div class="stat-box">
-                        <i class="fas fa-bookmark stat-icon text-warning"></i>
-                        <div><div class="stat-value" id="stat-bookmarks">0</div><div class="prog-stat-title">Saved</div></div>
+                    <div>
+                        <h3 class="m-0 mb-025 font-bold" style="font-size: 1.05rem;">Revision Due Today</h3>
+                        <p class="m-0 text-muted font-sm">
+                            You have <strong id="sr-due-count">0</strong> topics ready for review today.
+                        </p>
                     </div>
                 </div>
-            </div>
-
-            <div class="glass-panel feature-card">
-                <div class="icon"><i class="fa-solid fa-book"></i></div>
-                <h3 class="card-title-green">Study Vault</h3>
-                <p class="card-desc">Access reference materials, lectures, and structural notes.</p>
-                <button id="btn-study-vault" class="action-btn btn-disabled w-100">Coming Soon</button>
-            </div>
-
-            <div class="glass-panel feature-card">
-                <div class="icon mb-1"><i class="fa-solid fa-pen-nib"></i></div>
-                <h3 class="card-title-green">Question Bank</h3>
-                <p class="card-desc mb-1-5">
-                    Your access is linked to your enrolled course. <br>
-                    <span id="free-warning-text" class="text-warning font-xs font-bold" style="font-family: 'Courier New', monospace;">(Free Tier Limit: 50 Questions / Subject)</span>
-                </p>
-                
-                <div id="course-display-wrapper" class="course-display-box w-100 flex-col-center">
-                    <div class="course-display-label">Assigned Course</div>
-                    <div id="active-course-name" class="course-display-val">Loading...</div>
-                </div>
-
-                <button id="btn-launch-course" class="action-btn next-btn w-100 p-1 font-lg">
-                    Start Question Bank <i class="fa-solid fa-arrow-right"></i>
+                <button id="btn-go-revisions" class="action-btn btn-warn-solid">
+                    Review Now <i class="fas fa-arrow-right"></i>
                 </button>
             </div>
+        </div>
 
-            <div class="glass-panel feature-card">
-                <div class="icon"><i class="fa-solid fa-stethoscope"></i></div>
-                <h3 id="mentor-card-title" class="card-title-green">My Mentor</h3>
-                <p id="mentor-card-desc" class="card-desc">Schedule a session or message your dedicated guide.</p>
-                <button id="btn-contact-mentor" class="action-btn w-100">Contact Mentor</button>
+        <!-- === HERO COMMAND STRIP === -->
+        <section class="hero-strip glass-panel">
+            <div class="hero-left">
+                <div class="hero-badges-row">
+                    <span class="status-badge badge-free" id="subscription-status">Free Tier</span>
+                    <span class="course-pill" id="hero-course-pill">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span id="active-course-name">Loading...</span>
+                    </span>
+                    <div id="exam-countdown-container" class="view-hidden">
+                        <span id="exam-countdown-badge" class="countdown-badge-danger">
+                            <i class="fas fa-stopwatch"></i>
+                            <span id="exam-countdown-text">Calculating...</span>
+                        </span>
+                    </div>
+                </div>
+
+                <h1 class="welcome-header">
+                    Welcome back, <span id="user-name" class="highlight-text">Doctor</span>
+                </h1>
+                <p id="dash-subtitle" class="hero-subtitle">
+                    Your progress, question bank, and flashcards are ready.
+                </p>
+                <span id="free-warning-text" class="free-limit-pill view-hidden">
+                    <i class="fas fa-info-circle"></i> Free Tier Limit: 50 Questions / Subject
+                </span>
             </div>
-            
-            <div class="glass-panel feature-card">
-                <div class="icon"><i class="fa-solid fa-users"></i></div>
-                <h3 class="card-title-green">Group Study</h3>
-                <p class="card-desc">Study with friends in real-time synchronized sessions.</p>
-                <div class="grid-half w-100">
-                    <button id="btn-create-room" class="action-btn w-100">Create</button>
-                    <button id="btn-join-room" class="action-btn w-100">Join</button>
+
+            <div class="hero-right">
+                <!-- Mastery Rank Progress -->
+                <div class="rank-widget">
+                    <div class="rank-top">
+                        <div class="rank-identity">
+                            <span id="rank-badge-icon" class="rank-emoji">👶</span>
+                            <div>
+                                <div class="rank-label">Current Rank</div>
+                                <div id="rank-title" class="rank-name">Unranked</div>
+                            </div>
+                        </div>
+                        <span id="rank-progress-text" class="rank-count">0 / 10 Correct</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="rank-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="hero-quick-btns">
+                    <button id="btn-launch-course" class="action-btn next-btn flex-1">
+                        <i class="fa-solid fa-pen-nib"></i> Question Bank
+                    </button>
+                    <button id="btn-hero-flashcards" class="action-btn flex-1">
+                        <i class="fa-solid fa-clone"></i> Flashcards
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === PERFORMANCE & ANALYTICS HUB === -->
+        <section class="analytics-hub glass-panel">
+            <div class="hub-header">
+                <div>
+                    <div class="hub-kicker">YOUR PROGRESS</div>
+                    <h2 class="hub-title">Performance Overview</h2>
+                </div>
+
+                <div class="perf-tabs" role="tablist">
+                    <button class="perf-tab-btn active" data-tab="mcqs" role="tab">
+                        <i class="fas fa-list-check"></i> Course MCQs
+                    </button>
+                    <button class="perf-tab-btn" data-tab="books" role="tab">
+                        <i class="fas fa-book-medical"></i> Books
+                    </button>
+                    <button class="perf-tab-btn" data-tab="flashcards" role="tab">
+                        <i class="fas fa-bolt"></i> Flashcards
+                    </button>
                 </div>
             </div>
 
-            <div class="glass-panel feature-card">
-                <div class="icon mb-1"><i class="fa-solid fa-clone"></i></div>
-                <h3 class="card-title-purple">Active Recall</h3>
-                <p class="card-desc">High-speed spaced repetition flashcards for rapid memorization.</p>
-                <button id="btn-open-flashcards" class="action-btn w-100">Open Decks</button>
+            <!-- TAB 1: COURSE MCQS -->
+            <div id="panel-mcqs" class="perf-panel active">
+                <div class="kpi-grid">
+                    <div class="stat-box stat-success">
+                        <div class="stat-icon-wrap"><i class="fas fa-check-circle"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-solved">0</div>
+                            <div class="prog-stat-title">MCQs Solved</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-primary">
+                        <div class="stat-icon-wrap"><i class="fas fa-bullseye"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-accuracy">0%</div>
+                            <div class="prog-stat-title">First-Try Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-danger">
+                        <div class="stat-icon-wrap"><i class="fas fa-times-circle"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-mistakes">0</div>
+                            <div class="prog-stat-title">Mistakes</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-warning">
+                        <div class="stat-icon-wrap"><i class="fas fa-bookmark"></i></div>
+                        <div>
+                            <div class="stat-value" id="stat-bookmarks">0</div>
+                            <div class="prog-stat-title">Saved Questions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card chart-wide">
+                        <div class="chart-header">
+                            <h3>Course Exam Score History</h3>
+                            <span class="chart-tag" id="mcq-trend-meta">Last 10 Exams</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-mcq-trend"></canvas>
+                            <div id="empty-mcq-trend" class="chart-empty view-hidden">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Take your first Course Exam to see your score graph here.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Answer Breakdown</h3>
+                            <span class="chart-tag">Course Q-Bank</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-mcq-breakdown"></canvas>
+                            <div id="empty-mcq-breakdown" class="chart-empty view-hidden">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>No MCQ attempts yet.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
+
+            <!-- TAB 2: BOOKS LIBRARY -->
+            <div id="panel-books" class="perf-panel">
+                <div class="kpi-grid">
+                    <div class="stat-box stat-success">
+                        <div class="stat-icon-wrap"><i class="fas fa-book-open"></i></div>
+                        <div>
+                            <div class="stat-value" id="book-stat-solved">0</div>
+                            <div class="prog-stat-title">Book Qs Solved</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-primary">
+                        <div class="stat-icon-wrap"><i class="fas fa-bullseye"></i></div>
+                        <div>
+                            <div class="stat-value" id="book-stat-accuracy">0%</div>
+                            <div class="prog-stat-title">Book Accuracy</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-danger">
+                        <div class="stat-icon-wrap"><i class="fas fa-circle-exclamation"></i></div>
+                        <div>
+                            <div class="stat-value" id="book-stat-mistakes">0</div>
+                            <div class="prog-stat-title">Book Mistakes</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-warning">
+                        <div class="stat-icon-wrap"><i class="fas fa-key"></i></div>
+                        <div>
+                            <div class="stat-value" id="book-stat-unlocked">0</div>
+                            <div class="prog-stat-title">Unlocked Books</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card chart-wide">
+                        <div class="chart-header">
+                            <h3>Books Exam Score History</h3>
+                            <span class="chart-tag" id="book-trend-meta">Books History</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-book-trend"></canvas>
+                            <div id="empty-book-trend" class="chart-empty view-hidden">
+                                <i class="fas fa-book"></i>
+                                <span>Complete a Books exam to track your scores here.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Books Answer Breakdown</h3>
+                            <span class="chart-tag">All Books</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-book-breakdown"></canvas>
+                            <div id="empty-book-breakdown" class="chart-empty view-hidden">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>No book questions solved yet.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: FLASHCARDS -->
+            <div id="panel-flashcards" class="perf-panel">
+                <div class="kpi-grid">
+                    <div class="stat-box stat-success">
+                        <div class="stat-icon-wrap"><i class="fas fa-layer-group"></i></div>
+                        <div>
+                            <div class="stat-value" id="fc-stat-completed">0</div>
+                            <div class="prog-stat-title">Cards Completed</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-primary">
+                        <div class="stat-icon-wrap"><i class="fas fa-percent"></i></div>
+                        <div>
+                            <div class="stat-value" id="fc-stat-completion-pct">0%</div>
+                            <div class="prog-stat-title">Deck Completion</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-warning">
+                        <div class="stat-icon-wrap"><i class="fas fa-heart-pulse"></i></div>
+                        <div>
+                            <div class="stat-value" id="fc-stat-systems">0 / 12</div>
+                            <div class="prog-stat-title">Systems Started</div>
+                        </div>
+                    </div>
+                    <div class="stat-box stat-muted">
+                        <div class="stat-icon-wrap"><i class="fas fa-hourglass-half"></i></div>
+                        <div>
+                            <div class="stat-value" id="fc-stat-remaining">0</div>
+                            <div class="prog-stat-title">Cards Left</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card chart-wide">
+                        <div class="chart-header">
+                            <h3>Flashcards Progress by System</h3>
+                            <span class="chart-tag" id="fc-systems-meta">EDEETOS + Community</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-fc-systems"></canvas>
+                            <div id="empty-fc-systems" class="chart-empty view-hidden">
+                                <i class="fas fa-clone"></i>
+                                <span>Start reviewing flashcard decks to see system progress.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Overall Flashcards Progress</h3>
+                            <span class="chart-tag">Active Recall</span>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="chart-fc-breakdown"></canvas>
+                            <div id="empty-fc-breakdown" class="chart-empty view-hidden">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>Loading flashcard deck totals...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === MOMENTUM ROW (Daily Goal + Recent Exams Feed) === -->
+        <section class="momentum-grid">
+            <div class="glass-panel momentum-card">
+                <div class="card-top-row">
+                    <div>
+                        <div class="hub-kicker">DAILY GOAL</div>
+                        <h3 class="m-0 font-bold">Today's Study Target</h3>
+                    </div>
+                    <div class="goal-setter">
+                        <label for="daily-goal-input" class="font-xs text-muted">Goal:</label>
+                        <input type="number" id="daily-goal-input" class="goal-input" min="5" max="500" value="50">
+                    </div>
+                </div>
+                <p class="text-muted font-sm mt-05 mb-1">
+                    Track your daily MCQs and Flashcards against your personal target.
+                </p>
+                <div class="flex-between mb-05">
+                    <span id="daily-goal-label" class="font-sm font-bold">0 / 50 completed</span>
+                    <span id="daily-goal-pct" class="font-mono font-bold text-primary">0%</span>
+                </div>
+                <div class="progress-track progress-track-lg">
+                    <div id="daily-goal-bar" class="progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="goal-footer-row">
+                    <span class="font-xs text-muted" id="daily-goal-status">Keep going to hit your daily target.</span>
+                    <button id="btn-reset-daily" class="btn-link-subtle" type="button">Reset Today</button>
+                </div>
+            </div>
+
+            <div class="glass-panel momentum-card">
+                <div class="card-top-row mb-1">
+                    <div>
+                        <div class="hub-kicker">EXAM LOG</div>
+                        <h3 class="m-0 font-bold">Recent Exams</h3>
+                    </div>
+                    <span class="chart-tag" id="recent-exams-count">0 Logged</span>
+                </div>
+                <div id="recent-exams-list" class="recent-exams-list">
+                    <div class="empty-inline-msg">No exams taken yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === STUDY MODULES BENTO GRID === -->
+        <section class="modules-section">
+            <div class="section-heading-row">
+                <h2 class="hub-title">Study Workspace</h2>
+                <span class="text-muted font-sm">Jump straight into your study tools</span>
+            </div>
+
+            <div class="course-dash-grid">
+                <!-- Question Bank & Books Card -->
+                <div class="glass-panel feature-card card-featured">
+                    <div class="card-icon-row">
+                        <div class="icon-badge icon-badge-primary"><i class="fa-solid fa-pen-nib"></i></div>
+                        <span class="module-tag">MAIN</span>
+                    </div>
+                    <h3 class="card-title-green">Question Bank & Books</h3>
+                    <p class="card-desc">
+                        Practice by Subject, System, or Past Papers, or open your unlocked Reference Books.
+                    </p>
+                    <div class="grid-half w-100">
+                        <button id="btn-launch-course-card" class="action-btn next-btn w-100">
+                            Course Q-Bank <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button id="btn-launch-books" class="action-btn w-100">
+                            <i class="fa-solid fa-swatchbook"></i> Books Library
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Recall / Flashcards Card -->
+                <div class="glass-panel feature-card">
+                    <div class="card-icon-row">
+                        <div class="icon-badge icon-badge-accent"><i class="fa-solid fa-clone"></i></div>
+                        <span class="module-tag" id="fc-card-progress-text">0% Done</span>
+                    </div>
+                    <h3 class="card-title-purple">Flashcards</h3>
+                    <p class="card-desc">
+                        Flip cards and fill-in-the-blank decks across 12 medical systems.
+                    </p>
+                    <div class="progress-track mb-1">
+                        <div id="fc-card-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <button id="btn-open-flashcards" class="action-btn w-100">
+                        Open Decks <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Group Study Card -->
+                <div class="glass-panel feature-card">
+                    <div class="card-icon-row">
+                        <div class="icon-badge icon-badge-success"><i class="fa-solid fa-users"></i></div>
+                        <span class="module-tag">GROUP</span>
+                    </div>
+                    <h3 class="card-title-green">Group Study</h3>
+                    <p class="card-desc">
+                        Study live with friends using a 4-digit room code.
+                    </p>
+                    <div class="grid-half w-100">
+                        <button id="btn-create-room" class="action-btn w-100">Create</button>
+                        <button id="btn-join-room" class="action-btn w-100">Join</button>
+                    </div>
+                </div>
+
+                <!-- Mentor Card -->
+                <div class="glass-panel feature-card">
+                    <div class="card-icon-row">
+                        <div class="icon-badge icon-badge-info"><i class="fa-solid fa-stethoscope"></i></div>
+                        <span class="module-tag">GUIDANCE</span>
+                    </div>
+                    <h3 id="mentor-card-title" class="card-title-green">My Mentor</h3>
+                    <p id="mentor-card-desc" class="card-desc">
+                        Schedule a session or message your dedicated mentor.
+                    </p>
+                    <button id="btn-contact-mentor" class="action-btn w-100">Contact Mentor</button>
+                </div>
+
+                <!-- Study Vault Card -->
+                <div class="glass-panel feature-card">
+                    <div class="card-icon-row">
+                        <div class="icon-badge icon-badge-muted"><i class="fa-solid fa-book"></i></div>
+                        <span class="module-tag">VAULT</span>
+                    </div>
+                    <h3 class="card-title-green">Study Vault</h3>
+                    <p class="card-desc">
+                        Access reference materials, lectures, and structured revision notes.
+                    </p>
+                    <button id="btn-study-vault" class="action-btn btn-disabled w-100">Coming Soon</button>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <!-- ========================================== -->
     <!-- OVERLAYS & MODALS (Z-INDEX TIERED)         -->
     <!-- ========================================== -->
 
-<!-- === PROFILE SETUP LOCK SCREEN (TOP TIER: z-10000) === -->
+    <!-- === PROFILE SETUP LOCK SCREEN (TOP TIER: z-10000) === -->
     <div id="profile-setup-modal" class="popup-overlay setup-overlay view-hidden">
-        <div class="glass-panel popup-content text-left" style="max-width: 650px; border-top: 6px solid var(--primary-ui); padding: 3.5rem 3rem;">
-            
+        <div class="glass-panel popup-content setup-content text-left">
             <div class="text-center mb-2">
-                <div style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(21, 70, 217, 0.08); color: var(--primary-ui); font-size: 2.2rem; margin-bottom: 1rem; border: 1px solid rgba(21, 70, 217, 0.15);">
+                <div class="setup-avatar-circle">
                     <i class="fa-solid fa-user-doctor"></i>
                 </div>
-                <div style="font-family: 'Courier New', monospace; font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem;">Final Step</div>
-                <h2 class="modal-title-dark" style="font-size: 2.2rem; margin-bottom: 0.5rem;">Complete Your Profile</h2>
-                <p class="modal-subtitle" style="font-size: 1.05rem;">Configure your dashboard and personalize your study plan.</p>
+                <div class="hub-kicker mb-05">FINAL STEP</div>
+                <h2 class="modal-title-dark" style="font-size: 2rem;">Complete Your Profile</h2>
+                <p class="modal-subtitle">Set up your dashboard and personalize your study plan.</p>
             </div>
 
             <form id="profile-setup-form">
                 <div class="grid-half mb-1-5">
                     <div>
-                        <label class="prof-label"><i class="fa-solid fa-id-badge" style="opacity: 0.5; margin-right: 5px;"></i> Full Name</label>
+                        <label class="prof-label"><i class="fa-solid fa-id-badge"></i> Full Name</label>
                         <input type="text" id="setup-name" class="glass-input" placeholder="Dr. Hassaan Shahid" required>
                     </div>
                     <div>
-                        <label class="prof-label"><i class="fa-brands fa-whatsapp" style="opacity: 0.5; margin-right: 5px;"></i> Phone Number</label>
+                        <label class="prof-label"><i class="fa-brands fa-whatsapp"></i> Phone Number</label>
                         <input type="tel" id="setup-phone" class="glass-input" placeholder="+92 300 0000000" required>
                     </div>
                 </div>
 
                 <div class="grid-half mb-1-5">
                     <div>
-                        <label class="prof-label"><i class="fa-solid fa-building-columns" style="opacity: 0.5; margin-right: 5px;"></i> Institution</label>
+                        <label class="prof-label"><i class="fa-solid fa-building-columns"></i> Institution</label>
                         <input type="text" id="setup-uni" class="glass-input" placeholder="Aga Khan University" required>
                     </div>
                     <div>
-                        <label class="prof-label"><i class="fa-solid fa-location-dot" style="opacity: 0.5; margin-right: 5px;"></i> Location (City)</label>
+                        <label class="prof-label"><i class="fa-solid fa-location-dot"></i> Location (City)</label>
                         <input type="text" id="setup-location" class="glass-input" placeholder="Karachi, Pakistan" required>
                     </div>
                 </div>
 
                 <div class="grid-half mb-2">
                     <div>
-                        <label class="prof-label"><i class="fa-solid fa-book-medical" style="opacity: 0.5; margin-right: 5px;"></i> Target Course</label>
-                        <select id="setup-course" class="glass-input" required style="cursor: pointer;">
+                        <label class="prof-label"><i class="fa-solid fa-book-medical"></i> Target Course</label>
+                        <select id="setup-course" class="glass-input" required>
                             <option value="" disabled selected>Choose your exam...</option>
                             <option value="mbbs_year1">MBBS 1st Year</option>
                             <option value="mbbs_year2">MBBS 2nd Year</option>
@@ -216,13 +549,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="prof-label"><i class="fa-solid fa-calendar-check" style="opacity: 0.5; margin-right: 5px;"></i> Expected Exam Date</label>
+                        <label class="prof-label"><i class="fa-solid fa-calendar-check"></i> Expected Exam Date</label>
                         <input type="date" id="setup-exam-date" class="glass-input" required>
                     </div>
                 </div>
 
-                <button type="submit" id="btn-submit-setup" class="action-btn next-btn w-100 p-1 font-lg" style="box-shadow: 0 8px 24px rgba(21, 70, 217, 0.25); border-radius: 8px;">
-                    <i class="fa-solid fa-rocket" style="margin-right: 8px;"></i> Enter Dashboard
+                <button type="submit" id="btn-submit-setup" class="action-btn next-btn w-100 p-1 font-lg">
+                    <i class="fa-solid fa-rocket"></i> Enter Dashboard
                 </button>
             </form>
         </div>
@@ -230,10 +563,12 @@
 
     <!-- === ASSIGNED TASKS MODAL (BASE: z-9000) === -->
     <div id="assigned-tasks-modal" class="popup-overlay view-hidden z-9000">
-        <div class="glass-panel popup-content text-left" style="max-width: 550px;">
+        <div class="glass-panel popup-content text-left">
             <div class="flex-between mb-1 modal-section-title">
-                <div class="m-0" style="font-size: 1.1rem; font-family: 'Inter', sans-serif; font-weight: 900;"><i class="fas fa-clipboard-check" style="color: var(--primary-ui);"></i> Assigned Tasks</div>
-                <button id="close-tasks-modal" class="btn-close-corner" style="position:relative; top:0; right:0;">&times;</button>
+                <div class="m-0 font-bold" style="font-size: 1.1rem;">
+                    <i class="fas fa-clipboard-check text-primary"></i> Assigned Tasks
+                </div>
+                <button id="close-tasks-modal" class="btn-close-inline">&times;</button>
             </div>
             <div id="task-list-container" class="notes-list-container"></div>
         </div>
@@ -241,9 +576,10 @@
 
     <!-- === ROOM CREATED MODAL (BASE: z-9000) === -->
     <div id="room-created-modal" class="popup-overlay view-hidden z-9000">
-        <div class="glass-panel popup-content text-center" style="max-width: 400px;">
+        <div class="glass-panel popup-content text-center" style="max-width: 420px;">
+            <button class="btn-close-modal btn-close-corner">&times;</button>
             <h2 class="modal-title-dark mb-05">Room Created</h2>
-            <p class="modal-subtitle mb-1">Share this access code with your friends:</p>
+            <p class="modal-subtitle mb-1">Share this 4-digit code with your friends:</p>
             <div class="input-room-code" id="room-code-box">0000</div>
             <div class="grid-half">
                 <button id="copy-room-code" class="action-btn w-100"><i class="fas fa-copy"></i> Copy</button>
@@ -254,10 +590,10 @@
 
     <!-- === JOIN GROUP STUDY MODAL (BASE: z-9000) === -->
     <div id="join-room-modal" class="popup-overlay view-hidden z-9000">
-        <div class="glass-panel popup-content text-center">
-            <div class="modal-icon-xl mb-1"><i class="fa-solid fa-users" style="font-size: 2.5rem; color: var(--primary-ui);"></i></div>
+        <div class="glass-panel popup-content text-center" style="max-width: 440px;">
+            <div class="modal-icon-xl mb-1"><i class="fa-solid fa-users text-primary"></i></div>
             <h2 class="modal-title-blue mt-0">Join Group Study</h2>
-            <p class="modal-subtitle mt-05 mb-1-5">Enter the 4-digit code provided by your friend to join their session.</p>
+            <p class="modal-subtitle mt-05 mb-1-5">Enter the 4-digit code shared by your friend to join their session.</p>
             <input type="text" id="join-room-input" placeholder="0000" class="input-room-code" maxlength="4">
             <button id="btn-submit-join" class="action-btn next-btn w-100 mb-1 p-1 font-lg">Join Room</button>
             <button id="btn-close-join" class="btn-close-modal btn-text-muted">Cancel</button>
@@ -266,10 +602,10 @@
 
     <!-- === USER PROFILE MODAL (BASE: z-9000) === -->
     <div id="profile-modal" class="popup-overlay view-hidden z-9000">
-        <div class="glass-panel popup-content text-left" style="max-width: 550px;">
+        <div class="glass-panel popup-content text-left">
             <button class="btn-close-modal btn-close-corner">&times;</button>
             <div class="text-center mb-1-5">
-                <div class="modal-icon-xl mb-05"><i class="fa-solid fa-user-circle" style="font-size:3rem; color: var(--primary-ui);"></i></div>
+                <div class="modal-icon-xl mb-05"><i class="fa-solid fa-user-circle text-primary"></i></div>
                 <h2 class="modal-title-dark">My Profile</h2>
                 <div id="prof-role-badge" class="status-badge badge-pro mt-05">Student</div>
             </div>
@@ -283,7 +619,7 @@
                     <div><label class="prof-label">Phone Number</label><input type="text" id="prof-phone" class="glass-input"></div>
                     <div><label class="prof-label">Institution</label><input type="text" id="prof-uni" class="glass-input"></div>
                 </div>
-                <div class="grid-half mb-2">
+                <div class="grid-half mb-1-5">
                     <div><label class="prof-label">Location (City)</label><input type="text" id="prof-location" class="glass-input"></div>
                     <div>
                         <label class="prof-label">Assigned Course</label>
@@ -293,19 +629,20 @@
                         </div>
                     </div>
                 </div>
-                <div class="mb-1"><label class="prof-label">Target Exam Date</label><input type="date" id="prof-exam-date" class="glass-input"></div>
+                <div class="mb-1-5"><label class="prof-label">Target Exam Date</label><input type="date" id="prof-exam-date" class="glass-input"></div>
                 <button type="submit" id="btn-save-profile" class="action-btn next-btn w-100 p-1 mb-2">Save Profile</button>
             </form>
-            <div class="modal-section-title mt-2">Active Subscriptions</div>
+            <div class="modal-section-title mt-1">Active Subscriptions</div>
             <div id="prof-subscriptions"><div id="prof-subs-list" class="flex-col gap-08"></div></div>
         </div>
     </div>
 
     <!-- === PREMIUM UNLOCK MODAL (BASE: z-9000) === -->
     <div id="premium-modal" class="popup-overlay view-hidden z-9000">
-        <div class="glass-panel popup-content text-left" style="max-width: 450px;">
-            <h2 class="modal-title-blue"><i class="fa-solid fa-crown" style="color: var(--primary-ui);"></i> Get Premium</h2>
-            <p class="modal-subtitle mb-1-5">Unlock full access to the Question Bank and features.</p>
+        <div class="glass-panel popup-content text-left" style="max-width: 480px;">
+            <button class="btn-close-modal btn-close-corner">&times;</button>
+            <h2 class="modal-title-blue"><i class="fa-solid fa-crown text-warning"></i> Get Premium</h2>
+            <p class="modal-subtitle mb-1-5">Unlock full access to the Question Bank and Reference Books.</p>
             <div class="tab-container">
                 <div id="tab-buy" class="active-tab">Buy Plan</div>
                 <div id="tab-redeem" class="inactive-tab">Redeem Code</div>
@@ -328,7 +665,7 @@
                 </div>
                 <div class="plan-card selected mb-1-5" data-days="lifetime" data-name="Lifetime Access">
                     <div class="plan-duration">Lifetime Access <span class="badge-best">RECOMMENDED</span></div>
-                    <div class="plan-price text-primary" id="price-7">...</div>
+                    <div class="plan-price" id="price-7">...</div>
                 </div>
                 <div class="bank-details mb-1-5">
                     <div class="bank-header"><i class="fa-solid fa-building-columns"></i> Bank Transfer Details</div>
@@ -339,7 +676,7 @@
                 <div class="section-label">3. Upload Receipt</div>
                 <label for="payment-proof" class="custom-file-upload mb-1-5">
                     <i class="fa-solid fa-arrow-up-from-bracket upload-icon"></i>
-                    <span id="file-name-display" style="font-family: 'Courier New', monospace; font-weight: 700;">Click to upload receipt image</span>
+                    <span id="file-name-display" class="font-mono font-bold">Click to upload receipt image</span>
                 </label>
                 <input type="file" id="payment-proof" accept="image/*" class="view-hidden">
                 <div class="section-label">Promo Code</div>
@@ -347,12 +684,12 @@
                     <input type="text" id="promo-input" placeholder="e.g. WINTER20" class="glass-input flex-1">
                     <button id="btn-apply-promo" class="action-btn">Apply</button>
                 </div>
-                <div id="promo-message" class="font-sm font-bold text-left mb-1-5" style="min-height: 20px; font-family: 'Courier New', monospace;"></div>
+                <div id="promo-message" class="font-sm font-bold text-left mb-1-5 font-mono" style="min-height: 20px;"></div>
                 <button id="btn-submit-payment" class="action-btn w-100 mb-05 next-btn p-1 font-lg">Submit Payment Request</button>
-                <div class="font-sm text-muted mb-1 text-center font-bold" style="font-family: 'Courier New', monospace;">Access is usually granted within 30 minutes.</div>
+                <div class="font-xs text-muted mb-1 text-center font-mono">Access is usually granted within 30 minutes.</div>
             </div>
             <div id="view-redeem" class="view-hidden text-left">
-                <p class="modal-subtitle text-left mb-1-5">Have an access code from your mentor or institution? Enter it below to instantly unlock your courses.</p>
+                <p class="modal-subtitle text-left mb-1-5">Have an access code from your mentor or institution? Enter it below to unlock your courses.</p>
                 <label class="section-label">Access Code</label>
                 <input type="text" id="redeem-input" placeholder="e.g. XXXX-XXXX" class="glass-input mb-1-5 text-center" style="text-transform: uppercase;">
                 <button id="btn-submit-redeem" class="action-btn next-btn w-100 mb-1 p-1 font-lg">Redeem Code</button>
@@ -367,9 +704,11 @@
             <h3 class="modal-title-blue text-left mt-0">Select Resources</h3>
             <div class="selector-list-container">
                 <div class="selector-header-blue">BASE COURSE</div>
-                <div id="dynamic-course-container" class="mt-05 mb-1"><div class="text-muted font-sm font-bold" style="font-family: 'Courier New', monospace;">Loading...</div></div>
+                <div id="dynamic-course-container" class="mt-05 mb-1">
+                    <div class="text-muted font-sm font-mono">Loading...</div>
+                </div>
                 <div class="selector-header-orange">BOOK ADD-ONS</div>
-                <div class="font-xs text-muted mb-05 font-bold" style="font-family: 'Courier New', monospace;">Buy 2+ (10% Off) | Buy 3+ (20% Off) | Buy 5+ (30% Off)</div>
+                <div class="font-xs text-muted mb-05 font-mono">Buy 2+ (10% Off) | Buy 3+ (20% Off) | Buy 5+ (30% Off)</div>
                 <label class="course-checkbox-label"><input type="checkbox" class="book-check" value="firstaid_step1"> First Aid Step 1</label>
                 <label class="course-checkbox-label"><input type="checkbox" class="book-check" value="firstaid_step2"> First Aid Step 2</label>
                 <label class="course-checkbox-label"><input type="checkbox" class="book-check" value="im_medicine"> IM Medicine</label>
@@ -411,7 +750,7 @@
     <!-- === GUEST COURSE SELECTOR MODAL (SUB-MODAL: z-9500) === -->
     <div id="guest-course-modal" class="popup-overlay view-hidden z-9500">
         <div class="glass-panel popup-content text-left">
-            <h3 class="modal-title-blue"><i class="fas fa-user-graduate" style="color: var(--primary-ui);"></i> Select Demo Course</h3>
+            <h3 class="modal-title-blue"><i class="fas fa-user-graduate text-primary"></i> Select Demo Course</h3>
             <p class="modal-subtitle mb-1">Which course would you like to explore today?</p>
             <select id="guest-course-select" class="glass-input mb-1-5">
                 <optgroup label="FCPS Series">
@@ -440,50 +779,51 @@
 
     <!-- === LOCKOUT MODAL (TOP TIER: z-9999) === -->
     <div id="lockout-screen" class="popup-overlay z-9999 view-hidden">
-        <div class="glass-panel popup-content text-center" style="border-top: 4px solid var(--danger);">
-             <i class="fas fa-ban" style="color: var(--danger); font-size: 3rem; margin-bottom: 1rem;"></i>
-             <h2 class="modal-title-dark">Account Suspended</h2>
-             <p class="modal-subtitle mb-1 text-danger font-bold">Access has been restricted due to a policy violation.</p>
-             <textarea id="appeal-text" class="glass-input mb-1" placeholder="Please state your reason for appeal here..." style="min-height: 80px; resize: vertical;"></textarea>
-             <div class="grid-half mb-1">
-                 <button id="btn-submit-appeal" class="action-btn next-btn w-100">Submit Appeal</button>
-                 <button id="btn-banned-logout" class="action-btn w-100">Log Out</button>
-             </div>
+        <div class="glass-panel popup-content text-center lockout-content">
+            <i class="fas fa-ban lockout-icon"></i>
+            <h2 class="modal-title-dark">Account Suspended</h2>
+            <p class="modal-subtitle mb-1 text-danger font-bold">Access has been restricted due to a policy violation.</p>
+            <textarea id="appeal-text" class="glass-input mb-1" placeholder="Please state your reason for appeal here..." style="min-height: 80px; resize: vertical;"></textarea>
+            <div class="grid-half mb-1">
+                <button id="btn-submit-appeal" class="action-btn next-btn w-100">Submit Appeal</button>
+                <button id="btn-banned-logout" class="action-btn w-100">Log Out</button>
+            </div>
         </div>
     </div>
 
     <!-- === FLOATING MENTOR ALERT (TOP TIER: z-9999) === -->
     <div id="mentor-alert-banner" class="mentor-alert-floating view-hidden">
-        <i class="fa-solid fa-message text-primary"></i> <span>New chat request from a student. Click to open.</span>
+        <i class="fa-solid fa-message text-primary"></i>
+        <span>New chat request from a student. Click to open.</span>
     </div>
 
-<!-- === HTML TEMPLATES (HIDDEN) === -->
+    <!-- === HTML TEMPLATES === -->
     <template id="task-notify-template">
         <div class="task-notify-card glass-panel w-100">
             <div class="flex-align-center gap-15px">
-                <div class="notify-icon-box"><i class="fas fa-bell text-primary"></i></div>
+                <div class="notify-icon-box"><i class="fas fa-bell"></i></div>
                 <div>
-                    <h3 class="m-0 mb-05 font-bold text-primary" style="font-size:1.1rem; letter-spacing: -0.02em;">New Task Assigned</h3>
-                    <p class="m-0 text-muted font-bold font-sm" style="font-family: 'Courier New', monospace;">You have <span class="task-count"></span> pending assignments.</p>
+                    <h3 class="m-0 mb-025 font-bold" style="font-size: 1.05rem;">New Task Assigned</h3>
+                    <p class="m-0 text-muted font-sm font-mono">You have <span class="task-count"></span> pending assignment(s).</p>
                 </div>
             </div>
-            <button class="action-btn next-btn font-bold p-1">View Task</button>
+            <button class="action-btn next-btn font-bold">View Task</button>
         </div>
     </template>
 
-<!-- === FOOTER === -->
-   <footer class="site-footer mt-2 mb-2">
-    <div class="footer-container text-center">
-        <p class="text-muted font-sm font-bold footer-text">
-            &copy; 2026 EDEETOS |
-            <a href="features.html">Features</a> |
-            <a href="changelog.html">Changelog</a> |
-            <a href="privacy.html">Privacy</a> |
-            <a href="terms.html">Terms of Service</a>
-        </p>
-    </div>
-</footer>
+    <!-- === FOOTER === -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p class="footer-text">
+                &copy; 2026 EDEETOS &bull;
+                <a href="features.html">Features</a> &bull;
+                <a href="changelog.html">Changelog</a> &bull;
+                <a href="privacy.html">Privacy</a> &bull;
+                <a href="terms.html">Terms of Service</a>
+            </p>
+        </div>
+    </footer>
 
-    <script type="module" src="dashboard.js?v=12"></script>
+    <script type="module" src="dashboard.js?v=13"></script>
 </body>
 </html>

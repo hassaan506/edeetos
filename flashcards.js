@@ -1,19 +1,14 @@
 import { auth } from './firebase-config.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-// ==========================================
-// THEME TOGGLE LOGIC
-// ==========================================
 function attachDarkMode() {
     const darkModeBtn = document.getElementById('dark-mode-toggle');
     if (darkModeBtn) {
         const icon = darkModeBtn.querySelector('i');
-        
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark-mode');
             if (icon) icon.className = 'fas fa-sun';
         }
-
         darkModeBtn.addEventListener('click', () => {
             document.documentElement.classList.toggle('dark-mode');
             const isDark = document.documentElement.classList.contains('dark-mode');
@@ -24,26 +19,62 @@ function attachDarkMode() {
 }
 document.addEventListener('DOMContentLoaded', attachDarkMode);
 
+// ==========================================
+// MODALS LOGIC (IMAGE & SHORTCUTS)
+// ==========================================
+const imgModal = document.createElement('div');
+imgModal.className = 'image-modal modal-overlay';
+imgModal.innerHTML = `
+    <button class="btn" id="img-modal-close" style="position: absolute; top: 24px; right: 24px; z-index: 10001; padding: 8px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+        <i class="fas fa-times"></i> <span class="hide-mobile">Close</span>
+    </button>
+    <img src="" id="img-modal-src">
+`;
+document.body.appendChild(imgModal);
+imgModal.onclick = () => imgModal.classList.remove('active');
+
+const shortcutsModal = document.getElementById('shortcuts-modal');
+const shortcutsToggle = document.getElementById('shortcuts-toggle');
+const shortcutsClose = document.getElementById('shortcuts-close');
+
+if (shortcutsToggle) shortcutsToggle.onclick = () => shortcutsModal.classList.add('active');
+if (shortcutsClose) shortcutsClose.onclick = () => shortcutsModal.classList.remove('active');
+
+window.onclick = (e) => {
+    if (e.target === shortcutsModal) shortcutsModal.classList.remove('active');
+    if (e.target === imgModal) imgModal.classList.remove('active');
+};
+
 let activeDeck = [];
+let activeDeckLabel = '';
 let currentIndex = 0;
 let attemptedCards = JSON.parse(localStorage.getItem('edeetos_fc_attempts') || '{}');
 let deckCache = {};
+
+// Navigation state
 let currentSystem = null;
+let currentSystemTitle = null;
+let currentSource = null;
+let currentSourceTitle = null;
+let currentChapter = null;
+let returnViewFn = null;
 
 const selectionScreen = document.getElementById('selection-screen');
 const trainingScreen = document.getElementById('training-screen');
 const deckGrid = document.getElementById('deck-grid');
+const quickStudyBar = document.getElementById('quick-study-bar');
 const flashcardInner = document.getElementById('flashcard-inner');
 const evalControls = document.getElementById('fc-eval-controls');
 const prevBtn = document.getElementById('btn-prev-card');
 const backBtn = document.getElementById('btn-back');
+const centerActions = document.getElementById('fc-center-actions');
 
-const medicalSystems = [
+const coreSystems = [
     { id: 'Cardiovascular System', title: 'Cardiovascular' },
     { id: 'Respiratory System', title: 'Respiratory' },
     { id: 'Gastrointestinal System', title: 'Gastrointestinal' },
     { id: 'Neurology System', title: 'Neurology' },
-    { id: 'Renal System', title: 'Renal & Urology' },
+    { id: 'Renal System', title: 'Renal' },
     { id: 'Endocrine System', title: 'Endocrinology' },
     { id: 'Reproductive System', title: 'Reproductive' },
     { id: 'Musculoskeletal System', title: 'Musculoskeletal' },
@@ -53,8 +84,8 @@ const medicalSystems = [
     { id: 'General Surgery', title: 'General Surgery' }
 ];
 
-document.getElementById('deck-grid').onmousemove = e => {
-    for(const card of document.getElementsByClassName("bento-card")) {
+deckGrid.onmousemove = e => {
+    for (const card of document.getElementsByClassName("bento-card")) {
         const rect = card.getBoundingClientRect(),
               x = e.clientX - rect.left,
               y = e.clientY - rect.top;
@@ -63,27 +94,41 @@ document.getElementById('deck-grid').onmousemove = e => {
     }
 };
 
+function tagCards(cards, isAnki) {
+    return cards.map(c => ({ ...c, _isAnki: isAnki }));
+}
+
 async function prefetchAllDecks() {
-    const promises = medicalSystems.map(async sys => {
-        try {
-            const res = await fetch(`Flashcards/${sys.id}.json`);
-            if (res.ok) deckCache[sys.id] = await res.json();
-        } catch(e) {}
+    const fetchPromises = [];
+    coreSystems.forEach(sys => {
+        fetchPromises.push(
+            fetch(`Flashcards/${sys.id}.json`)
+                .then(res => res.ok ? res.json() : null)
+                .then(data => { if (data) deckCache[sys.id] = tagCards(data, false); })
+                .catch(() => {})
+        );
+        fetchPromises.push(
+            fetch(`Flashcards/${sys.id} Anki.json`)
+                .then(res => res.ok ? res.json() : null)
+                .then(data => { if (data) deckCache[`${sys.id} Anki`] = tagCards(data, true); })
+                .catch(() => {})
+        );
     });
-    await Promise.all(promises);
-    buildSystemSelection(); // Re-render with actual data populated
+    await Promise.all(fetchPromises);
+    buildSystemSelection();
 }
 
 onAuthStateChanged(auth, async (user) => {
     if (user) {
-        buildSystemSelection(); // Renders placeholder "Loading" states first
-        await prefetchAllDecks(); // Fetches all decks in background and re-renders true progress
+        buildSystemSelection();
+        await prefetchAllDecks();
     } else {
         window.location.href = 'login.html';
     }
 });
 
 function getCardId(card) {
+    if (card.FlashcardID) return String(card.FlashcardID);
     if (card.id) return String(card.id);
     if (card.QuestionID) return String(card.QuestionID);
     const str = (card.Stem || "") + (card.Answer || "");
@@ -100,149 +145,473 @@ function markCardAttempted(card) {
     }
 }
 
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function hideQuickStudyBar() {
+    quickStudyBar.style.display = 'none';
+    quickStudyBar.innerHTML = '';
+}
+
+function renderQuickStudyBar(poolCards, scopeLabel, backCallback, sourcePools = null) {
+    let activeKey = 'both';
+
+    const getActivePool = () => {
+        if (!sourcePools) return poolCards || [];
+        return sourcePools[activeKey] || [];
+    };
+
+    const getActiveLabel = () => {
+        if (!sourcePools) return scopeLabel;
+        if (activeKey === 'edeetos') return `${scopeLabel} (EDEETOS)`;
+        if (activeKey === 'community') return `${scopeLabel} (Community)`;
+        return `${scopeLabel} (Both Decks)`;
+    };
+
+    const initialPool = getActivePool();
+    if (!initialPool || initialPool.length === 0) {
+        hideQuickStudyBar();
+        return;
+    }
+
+    const showFilter = sourcePools && sourcePools.edeetos.length > 0 && sourcePools.community.length > 0;
+
+    quickStudyBar.style.display = 'flex';
+    quickStudyBar.innerHTML = `
+        <div class="quick-study-info">
+            <div class="quick-study-title" id="qs-title"></div>
+            <div class="quick-study-meta" id="qs-meta"></div>
+            ${showFilter ? `
+                <div class="source-filter-group" id="qs-source-filter">
+                    <button type="button" class="filter-pill active" data-source="both">Both</button>
+                    <button type="button" class="filter-pill" data-source="edeetos">EDEETOS</button>
+                    <button type="button" class="filter-pill" data-source="community">Community</button>
+                </div>
+            ` : ''}
+        </div>
+        <div class="quick-study-actions">
+            <button id="btn-full-deck" class="btn btn-primary"></button>
+            <div class="random-mix-box">
+                <label for="random-count-input">Random:</label>
+                <input type="number" id="random-count-input" class="random-count-input" min="1">
+                <button id="btn-random-deck" class="btn btn-secondary">
+                    <i class="fas fa-shuffle"></i> Start
+                </button>
+            </div>
+        </div>
+    `;
+
+    const titleEl = document.getElementById('qs-title');
+    const metaEl = document.getElementById('qs-meta');
+    const fullBtn = document.getElementById('btn-full-deck');
+    const randomInput = document.getElementById('random-count-input');
+
+    const syncBarState = () => {
+        const pool = getActivePool();
+        const total = pool.length;
+        const attempted = pool.filter(c => attemptedCards[getCardId(c)]).length;
+
+        titleEl.textContent = `Study ${getActiveLabel()}`;
+        metaEl.textContent = `${attempted} / ${total} completed`;
+        fullBtn.innerHTML = `<i class="fas fa-layer-group"></i> Full Deck (${total})`;
+
+        randomInput.max = total;
+        const currentVal = parseInt(randomInput.value, 10);
+        if (isNaN(currentVal) || currentVal < 1 || currentVal > total) {
+            randomInput.value = Math.min(20, total);
+        }
+    };
+
+    syncBarState();
+
+    if (showFilter) {
+        const pills = document.querySelectorAll('#qs-source-filter .filter-pill');
+        pills.forEach(pill => {
+            pill.onclick = () => {
+                pills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                activeKey = pill.dataset.source;
+                syncBarState();
+            };
+        });
+    }
+
+    fullBtn.onclick = () => {
+        launchFlashcards(getActivePool(), getActiveLabel(), backCallback, false);
+    };
+
+    const startRandom = () => {
+        const pool = getActivePool();
+        const total = pool.length;
+        let count = parseInt(randomInput.value, 10);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > total) count = total;
+        const subset = shuffleArray(pool).slice(0, count);
+        launchFlashcards(subset, `${getActiveLabel()} (${count} Random)`, backCallback, true);
+    };
+
+    document.getElementById('btn-random-deck').onclick = startRandom;
+    randomInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            startRandom();
+        }
+    });
+}
+
+
+// ==========================================
+// LEVEL 1: MEDICAL SYSTEMS
+// ==========================================
 function buildSystemSelection() {
     currentSystem = null;
+    currentSystemTitle = null;
+    currentSource = null;
+    currentSourceTitle = null;
+    currentChapter = null;
+    document.body.classList.remove('training-active');
+
     document.getElementById('selection-title').textContent = "Select a System";
     document.getElementById('selection-subtitle').textContent = "Choose a medical system to begin reviewing.";
     backBtn.style.display = 'none';
-    
+    hideQuickStudyBar();
     deckGrid.innerHTML = '';
-    
-    medicalSystems.forEach(system => {
-        const isLoaded = !!deckCache[system.id];
-        let totalQs = isLoaded ? deckCache[system.id].length : '--';
-        let attemptedQs = isLoaded ? deckCache[system.id].filter(c => attemptedCards[getCardId(c)]).length : '--';
-        let percent = isLoaded && totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
-        
+
+    coreSystems.forEach(system => {
+        let totalQs = 0; let attemptedQs = 0; let loadedDecks = 0;
+        ['', ' Anki'].forEach(suffix => {
+            const deckId = system.id + suffix;
+            if (deckCache[deckId]) {
+                loadedDecks++;
+                totalQs += deckCache[deckId].length;
+                attemptedQs += deckCache[deckId].filter(c => attemptedCards[getCardId(c)]).length;
+            }
+        });
+        let percent = totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
+        let metaText = loadedDecks > 0 ? `${attemptedQs} / ${totalQs}` : 'Loading...';
+
         const cardEl = document.createElement('div');
         cardEl.className = 'bento-card';
-        cardEl.onclick = () => buildTopicSelection(system.id, system.title);
+        cardEl.onclick = () => buildSourceSelection(system.id, system.title);
         cardEl.innerHTML = `
             <div class="bento-content">
-                <div class="card-header">
-                    <h3 class="card-title">${system.title}</h3>
-                    <span class="meta-text">${isLoaded ? `${attemptedQs} / ${totalQs}` : 'Loading...'}</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" style="width: ${percent}%; ${!isLoaded ? 'background: transparent;' : ''}"></div>
-                </div>
-            </div>
-        `;
+                <div class="card-header"><h3 class="card-title">${system.title}</h3><span class="meta-text">${metaText}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${percent}%; ${loadedDecks === 0 ? 'background:transparent;' : ''}"></div></div>
+            </div>`;
         deckGrid.appendChild(cardEl);
     });
 }
 
-function buildTopicSelection(systemId, systemTitle) {
-    currentSystem = systemId;
-    
-    if (!deckCache[systemId]) {
-        deckGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-family: var(--font-mono);">Downloading data for ${systemTitle}...</div>`;
-        fetch(`Flashcards/${systemId}.json`)
-            .then(res => {
-                if (!res.ok) throw new Error("Network response was not ok");
-                return res.json();
-            })
+// ==========================================
+// LEVEL 2: DECK SOURCE (EDEETOS vs COMMUNITY) + FULL SYSTEM STUDY
+// ==========================================
+function buildSourceSelection(sysId, sysTitle) {
+    currentSystem = sysId;
+    currentSystemTitle = sysTitle;
+    currentSource = null;
+    currentSourceTitle = null;
+    currentChapter = null;
+
+    document.getElementById('selection-title').textContent = sysTitle;
+    document.getElementById('selection-subtitle').textContent = "Run the full system, randomize by deck, or open a deck below.";
+    backBtn.style.display = 'inline-flex';
+    backBtn.onclick = buildSystemSelection;
+    deckGrid.innerHTML = '';
+
+    const edeetosCards = deckCache[sysId] || [];
+    const communityCards = deckCache[`${sysId} Anki`] || [];
+    const allSystemCards = [...edeetosCards, ...communityCards];
+
+    renderQuickStudyBar(
+        allSystemCards,
+        sysTitle,
+        () => buildSourceSelection(sysId, sysTitle),
+        {
+            both: allSystemCards,
+            edeetos: edeetosCards,
+            community: communityCards
+        }
+    );
+
+    const sources = [
+        { id: sysId, title: 'EDEETOS Deck' },
+        { id: `${sysId} Anki`, title: 'Community Deck' }
+    ];
+
+    sources.forEach(src => {
+        const isLoaded = !!deckCache[src.id];
+        if (src.id.includes('Anki') && !isLoaded) return;
+
+        let totalQs = isLoaded ? deckCache[src.id].length : '--';
+        let attemptedQs = isLoaded ? deckCache[src.id].filter(c => attemptedCards[getCardId(c)]).length : '--';
+        let percent = isLoaded && totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'bento-card';
+        cardEl.onclick = () => buildChapterSelection(src.id, `${sysTitle} > ${src.title}`);
+        cardEl.innerHTML = `
+            <div class="bento-content">
+                <div class="card-header"><h3 class="card-title" style="font-size: 1.1rem;">${src.title}</h3><span class="meta-text">${isLoaded ? `${attemptedQs}/${totalQs}` : 'Loading...'}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${percent}%; ${!isLoaded ? 'background:transparent;' : ''}"></div></div>
+            </div>`;
+        deckGrid.appendChild(cardEl);
+    });
+}
+// ==========================================
+// LEVEL 3: CHAPTERS + FULL DECK STUDY
+// ==========================================
+function buildChapterSelection(sourceId, displayTitle) {
+    currentSource = sourceId;
+    currentSourceTitle = displayTitle;
+    currentChapter = null;
+
+    if (!deckCache[sourceId]) {
+        hideQuickStudyBar();
+        deckGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">Downloading data...</div>`;
+        fetch(`Flashcards/${sourceId}.json`)
+            .then(res => { if (!res.ok) throw new Error(); return res.json(); })
             .then(data => {
-                deckCache[systemId] = data;
-                renderTopics(systemId, systemTitle);
+                deckCache[sourceId] = tagCards(data, sourceId.includes('Anki'));
+                renderChapters(sourceId, displayTitle);
             })
-            .catch(e => {
-                console.error(e);
-                alert(`Could not load data for ${systemTitle}. Please check your files.`);
-                buildSystemSelection();
+            .catch(() => {
+                alert(`Could not load ${displayTitle}`);
+                buildSourceSelection(currentSystem, currentSystemTitle);
             });
         return;
     }
-    
-    renderTopics(systemId, systemTitle);
+    renderChapters(sourceId, displayTitle);
 }
 
-function renderTopics(systemId, systemTitle) {
-    document.getElementById('selection-title').textContent = systemTitle;
-    document.getElementById('selection-subtitle').textContent = "Select a specific topic.";
+function renderChapters(sourceId, displayTitle) {
+    document.getElementById('selection-title').textContent = displayTitle;
+    document.getElementById('selection-subtitle').textContent = "Select a chapter or study the full deck.";
     backBtn.style.display = 'inline-flex';
-    backBtn.onclick = buildSystemSelection;
-    
+    backBtn.onclick = () => buildSourceSelection(currentSystem, currentSystemTitle);
     deckGrid.innerHTML = '';
-    const topicsMap = {};
-    const fullDeck = deckCache[systemId];
-    
+
+    const fullDeck = deckCache[sourceId] || [];
+    renderQuickStudyBar(fullDeck, displayTitle, () => renderChapters(sourceId, displayTitle));
+
+    const chaptersMap = {};
     fullDeck.forEach(card => {
-        const category = card.Chapter || card.Topic || 'Full Deck';
-        if (!topicsMap[category]) topicsMap[category] = [];
-        topicsMap[category].push(card);
+        const chapterName = (card.Chapter && card.Chapter.trim()) ? card.Chapter.trim() : 'General';
+        if (!chaptersMap[chapterName]) chaptersMap[chapterName] = [];
+        chaptersMap[chapterName].push(card);
     });
-    
-    Object.keys(topicsMap).sort().forEach(categoryName => {
-        const topicCards = topicsMap[categoryName];
-        const tTotal = topicCards.length;
-        const tAttempted = topicCards.filter(c => attemptedCards[getCardId(c)]).length;
-        const tPercent = tTotal > 0 ? Math.round((tAttempted / tTotal) * 100) : 0;
-        
+
+    Object.keys(chaptersMap).sort().forEach(chapterName => {
+        const chapterCards = chaptersMap[chapterName];
+        const cTotal = chapterCards.length;
+        const cAttempted = chapterCards.filter(c => attemptedCards[getCardId(c)]).length;
+        const cPercent = cTotal > 0 ? Math.round((cAttempted / cTotal) * 100) : 0;
+
         const cardEl = document.createElement('div');
         cardEl.className = 'bento-card';
-        cardEl.onclick = () => launchFlashcards(topicCards);
+        cardEl.onclick = () => renderTopics(chapterName, chapterCards);
         cardEl.innerHTML = `
             <div class="bento-content">
-                <div class="card-header">
-                    <h3 class="card-title" style="font-size: 1.1rem;">${categoryName}</h3>
-                    <span class="meta-text">${tAttempted} / ${tTotal}</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" style="width: ${tPercent}%;"></div>
-                </div>
-            </div>
-        `;
+                <div class="card-header"><h3 class="card-title" style="font-size: 1.1rem;">${chapterName}</h3><span class="meta-text">${cAttempted}/${cTotal}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${cPercent}%;"></div></div>
+            </div>`;
         deckGrid.appendChild(cardEl);
     });
 }
 
-function launchFlashcards(cardsArray) {
+// ==========================================
+// LEVEL 4: TOPICS + FULL CHAPTER STUDY
+// ==========================================
+function renderTopics(chapterName, chapterCards) {
+    currentChapter = chapterName;
+
+    // If this chapter has no Topic values, skip directly to flashcards
+    const hasNamedTopics = chapterCards.some(c => c.Topic && c.Topic.trim() !== '');
+    if (!hasNamedTopics) {
+        launchFlashcards(
+            chapterCards,
+            `${currentSourceTitle} > ${chapterName}`,
+            () => renderChapters(currentSource, currentSourceTitle),
+            false
+        );
+        return;
+    }
+
+    const chapterTitle = `${currentSourceTitle} > ${chapterName}`;
+    document.getElementById('selection-title').textContent = chapterTitle;
+    document.getElementById('selection-subtitle').textContent = "Select a specific topic or study the full chapter.";
+    backBtn.style.display = 'inline-flex';
+    backBtn.onclick = () => renderChapters(currentSource, currentSourceTitle);
+    deckGrid.innerHTML = '';
+
+    renderQuickStudyBar(chapterCards, chapterName, () => renderTopics(chapterName, chapterCards));
+
+    const topicsMap = {};
+    chapterCards.forEach(card => {
+        const topicName = (card.Topic && card.Topic.trim()) ? card.Topic.trim() : 'General';
+        if (!topicsMap[topicName]) topicsMap[topicName] = [];
+        topicsMap[topicName].push(card);
+    });
+
+    Object.keys(topicsMap).sort().forEach(topicName => {
+        const topicCards = topicsMap[topicName];
+        const tTotal = topicCards.length;
+        const tAttempted = topicCards.filter(c => attemptedCards[getCardId(c)]).length;
+        const tPercent = tTotal > 0 ? Math.round((tAttempted / tTotal) * 100) : 0;
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'bento-card';
+        cardEl.onclick = () => launchFlashcards(
+            topicCards,
+            `${chapterTitle} > ${topicName}`,
+            () => renderTopics(chapterName, chapterCards),
+            false
+        );
+        cardEl.innerHTML = `
+            <div class="bento-content">
+                <div class="card-header"><h3 class="card-title" style="font-size: 1.05rem;">${topicName}</h3><span class="meta-text">${tAttempted}/${tTotal}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${tPercent}%;"></div></div>
+            </div>`;
+        deckGrid.appendChild(cardEl);
+    });
+}
+
+// ==========================================
+// TRAINING ENGINE
+// ==========================================
+function launchFlashcards(cardsArray, label, backCallback, isRandomized = false) {
+    if (!cardsArray || cardsArray.length === 0) return;
+
     activeDeck = [...cardsArray];
-    
-    let firstUnattempted = activeDeck.findIndex(c => !attemptedCards[getCardId(c)]);
-    currentIndex = firstUnattempted !== -1 ? firstUnattempted : 0;
-    
+    activeDeckLabel = label;
+    returnViewFn = backCallback || buildSystemSelection;
+    document.body.classList.add('training-active');
+
+    if (isRandomized) {
+        currentIndex = 0;
+    } else {
+        const firstUnattempted = activeDeck.findIndex(c => !attemptedCards[getCardId(c)]);
+        currentIndex = firstUnattempted !== -1 ? firstUnattempted : 0;
+    }
+
     selectionScreen.style.display = 'none';
-    trainingScreen.style.display = 'block';
+    trainingScreen.style.display = 'flex';
     renderCard();
 }
 
 function renderCard() {
     const card = activeDeck[currentIndex];
+    const isAnkiMode = !!card._isAnki;
+
+    const fcContainer = document.getElementById('flashcard-container');
+    fcContainer.className = isAnkiMode ? 'fc-perspective mode-inline' : 'fc-perspective mode-3d';
+
     flashcardInner.classList.remove('flipped');
-    evalControls.style.display = 'none'; 
-    prevBtn.style.display = currentIndex > 0 ? 'inline-flex' : 'none';
-    
+    evalControls.style.display = 'none';
+    centerActions.style.display = 'none';
+    centerActions.innerHTML = '';
+    prevBtn.style.visibility = currentIndex > 0 ? 'visible' : 'hidden';
+
     document.getElementById('fc-jump-input').value = currentIndex + 1;
     document.getElementById('fc-progress-total').textContent = `of ${activeDeck.length}`;
-    
-    const activeCategory = card.Chapter || card.Topic || 'General';
-    document.getElementById('fc-meta').textContent = `${card.System || 'System'} > ${activeCategory}`;
-    
-// Use textContent to prevent XSS script injection
-    document.getElementById('fc-stem').textContent = card.Stem || "No question provided.";
-    document.getElementById('fc-answer').textContent = card.Answer || "No answer provided.";
-    
-    const trickContainer = document.getElementById('fc-trick-container');
+
+    const metaParts = [
+        card.System || currentSystemTitle || 'System',
+        card.Chapter,
+        card.Topic
+    ].filter(p => p && p.trim() !== '');
+    document.getElementById('fc-meta-front').textContent = metaParts.join(' > ');
+    document.getElementById('fc-meta-back').textContent = `VERIFIED ANSWER`;
+
+    const stemText = card.Stem || "No question provided.";
+    const answerText = card.Answer || "No answer provided.";
+
+    const safeStem = document.createElement('div');
+    safeStem.textContent = stemText;
+    if (isAnkiMode) {
+        safeStem.innerHTML = safeStem.innerHTML.replace(/________/g, '<span class="cloze-blank">________</span>');
+    }
+    document.getElementById('fc-stem').innerHTML = safeStem.innerHTML;
+
+    const backAnswerContainer = document.getElementById('fc-answer');
+    let explanation = '';
+
+    if (isAnkiMode) {
+        const parts = answerText.split('--- Explanation ---');
+        const coreAns = parts[0].trim();
+        explanation = parts[1] ? parts[1].trim() : '';
+
+        const safeCoreDiv = document.createElement('div');
+        safeCoreDiv.textContent = coreAns;
+        backAnswerContainer.innerHTML = safeCoreDiv.innerHTML.replace(/\[(.*?)\]/g, '<strong class="revealed-cloze">$1</strong>');
+    } else {
+        const tempDiv2 = document.createElement('div');
+        tempDiv2.textContent = answerText;
+        backAnswerContainer.innerHTML = tempDiv2.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    // Details button
+    if (explanation) {
+        const expDiv = document.createElement('div');
+        expDiv.className = 'extra-content';
+        expDiv.id = 'fc-extra-content';
+        const safeExp = document.createElement('div');
+        safeExp.textContent = explanation;
+        expDiv.innerHTML = safeExp.innerHTML.replace(/\n/g, '<br>');
+        expDiv.style.display = 'none';
+        backAnswerContainer.appendChild(expDiv);
+
+        const detailsBtn = document.createElement('button');
+        detailsBtn.className = 'btn btn-secondary';
+        detailsBtn.id = 'btn-view-details';
+        detailsBtn.innerHTML = '<i class="fas fa-align-left"></i> <span class="hide-mobile">Details</span>';
+        detailsBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            if (expDiv.style.display === 'none') {
+                expDiv.style.display = 'block';
+                detailsBtn.innerHTML = '<i class="fas fa-eye-slash"></i> <span class="hide-mobile">Hide</span>';
+            } else {
+                expDiv.style.display = 'none';
+                detailsBtn.innerHTML = '<i class="fas fa-align-left"></i> <span class="hide-mobile">Details</span>';
+            }
+        };
+        centerActions.appendChild(detailsBtn);
+    }
+
+    // Image button(s) — supports single or comma-separated multiple images
+    if (card.Image && card.Image.trim() !== "") {
+        const imgList = card.Image.split(',').map(s => s.trim()).filter(Boolean);
+        imgList.forEach((imgFile, idx) => {
+            const imgSrc = isAnkiMode ? `Flashcards/AnkiImages/${imgFile}` : imgFile;
+            const imgBtn = document.createElement('button');
+            imgBtn.className = 'btn btn-secondary';
+            if (idx === 0) imgBtn.id = 'btn-view-image';
+            const label = imgList.length > 1 ? `Image ${idx + 1}` : 'Image';
+            imgBtn.innerHTML = `<i class="fas fa-image"></i> <span class="hide-mobile">${label}</span>`;
+            imgBtn.onclick = (ev) => {
+                ev.stopPropagation();
+                document.getElementById('img-modal-src').src = imgSrc;
+                imgModal.classList.add('active');
+            };
+            centerActions.appendChild(imgBtn);
+        });
+    }
+
+    const trickContainer = document.getElementById('fc-trick');
     if (card.Trick && card.Trick.trim() !== "") {
-        const trickEl = document.getElementById('fc-trick');
-        trickEl.textContent = ""; 
+        trickContainer.textContent = "";
         const strongTag = document.createElement('strong');
         strongTag.textContent = "Trick: ";
-        trickEl.appendChild(strongTag);
-        trickEl.appendChild(document.createTextNode(card.Trick));
+        trickContainer.appendChild(strongTag);
+        trickContainer.appendChild(document.createTextNode(card.Trick));
         trickContainer.style.display = 'block';
     } else {
         trickContainer.style.display = 'none';
-    }
-
-    const imgFront = document.getElementById('fc-image-front');
-    if (card.Image && card.Image.trim() !== "") {
-        imgFront.style.display = 'block';
-        imgFront.querySelector('img').src = card.Image;
-    } else {
-        imgFront.style.display = 'none';
     }
 }
 
@@ -250,14 +619,18 @@ document.getElementById('flashcard-container').onclick = () => {
     if (!flashcardInner.classList.contains('flipped')) {
         flashcardInner.classList.add('flipped');
         evalControls.style.display = 'flex';
+        if (centerActions.innerHTML.trim() !== '') {
+            centerActions.style.display = 'flex';
+        }
     }
 };
 
 document.getElementById('btn-back-decks').onclick = () => {
+    document.body.classList.remove('training-active');
     trainingScreen.style.display = 'none';
     selectionScreen.style.display = 'block';
-    if (currentSystem) {
-        renderTopics(currentSystem, document.getElementById('selection-title').textContent);
+    if (typeof returnViewFn === 'function') {
+        returnViewFn();
     } else {
         buildSystemSelection();
     }
@@ -268,18 +641,19 @@ prevBtn.onclick = (e) => {
     if (currentIndex > 0) {
         flashcardInner.classList.remove('flipped');
         evalControls.style.display = 'none';
-        setTimeout(() => { currentIndex--; renderCard(); }, 300);
+        centerActions.style.display = 'none';
+        setTimeout(() => { currentIndex--; renderCard(); }, 150);
     }
 };
 
 document.getElementById('btn-eval-easy').onclick = (e) => {
-    e.stopPropagation(); 
+    e.stopPropagation();
     markCardAttempted(activeDeck[currentIndex]);
     moveToNextCard();
 };
 
 document.getElementById('btn-eval-hard').onclick = (e) => {
-    e.stopPropagation(); 
+    e.stopPropagation();
     activeDeck.push(activeDeck[currentIndex]);
     moveToNextCard();
 };
@@ -288,28 +662,58 @@ function moveToNextCard() {
     if (currentIndex < activeDeck.length - 1) {
         flashcardInner.classList.remove('flipped');
         evalControls.style.display = 'none';
-        setTimeout(() => { currentIndex++; renderCard(); }, 300); 
+        centerActions.style.display = 'none';
+        setTimeout(() => { currentIndex++; renderCard(); }, 150);
     } else {
         alert("You have completed this section.");
         document.getElementById('btn-back-decks').click();
     }
 }
 
+// KEYBOARD SHORTCUTS
 document.addEventListener('keydown', (e) => {
-    if (trainingScreen.style.display === 'block') {
+    if (imgModal.classList.contains('active')) {
+        if (e.key === 'Escape') imgModal.classList.remove('active');
+        return;
+    }
+    if (shortcutsModal.classList.contains('active')) {
+        if (e.key === 'Escape') shortcutsModal.classList.remove('active');
+        return;
+    }
+
+    if (trainingScreen.style.display === 'flex' || trainingScreen.style.display === 'block') {
+        if (e.target.tagName === 'INPUT') return;
+
+        const isRevealed = flashcardInner.classList.contains('flipped');
+
         if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
-            if (!flashcardInner.classList.contains('flipped')) {
-                document.getElementById('flashcard-container').click();
+            if (!isRevealed) document.getElementById('flashcard-container').click();
+        }
+
+        if (isRevealed) {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                document.getElementById('btn-eval-easy').click();
+            }
+            if (e.key.toLowerCase() === 'r') {
+                e.preventDefault();
+                document.getElementById('btn-eval-hard').click();
+            }
+            if (e.key.toLowerCase() === 'd') {
+                e.preventDefault();
+                const viewDetailsBtn = document.getElementById('btn-view-details');
+                if (viewDetailsBtn) viewDetailsBtn.click();
+            }
+            if (e.key.toLowerCase() === 'i') {
+                e.preventDefault();
+                const viewImgBtn = document.getElementById('btn-view-image');
+                if (viewImgBtn) viewImgBtn.click();
             }
         }
-        if (e.key === 'ArrowRight' && flashcardInner.classList.contains('flipped')) {
-            document.getElementById('btn-eval-easy').click();
-        }
-        if (e.key === 'ArrowDown' && flashcardInner.classList.contains('flipped')) {
-            document.getElementById('btn-eval-hard').click();
-        }
+
         if (e.key === 'ArrowLeft' && currentIndex > 0) {
+            e.preventDefault();
             prevBtn.click();
         }
     }
@@ -317,20 +721,21 @@ document.addEventListener('keydown', (e) => {
 
 const jumpInput = document.getElementById('fc-jump-input');
 function executeJump() {
-    let val = parseInt(jumpInput.value);
+    let val = parseInt(jumpInput.value, 10);
     if (isNaN(val) || val < 1) val = 1;
     if (val > activeDeck.length) val = activeDeck.length;
     currentIndex = val - 1;
     flashcardInner.classList.remove('flipped');
     evalControls.style.display = 'none';
+    centerActions.style.display = 'none';
     setTimeout(renderCard, 150);
 }
 
 jumpInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { 
-        e.preventDefault(); 
-        jumpInput.blur(); 
-        executeJump(); 
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        jumpInput.blur();
+        executeJump();
     }
 });
 document.getElementById('btn-jump').addEventListener('click', executeJump);

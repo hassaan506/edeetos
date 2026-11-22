@@ -1,6 +1,6 @@
 import { auth, db, functions } from './firebase-config.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { doc, setDoc, updateDoc, getDoc, arrayUnion, arrayRemove, onSnapshot, addDoc, collection, serverTimestamp, deleteField, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { doc, setDoc, updateDoc, getDoc, getDocs, arrayUnion, arrayRemove, onSnapshot, addDoc, collection, serverTimestamp, deleteField, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js";
 import { createDbWorker } from './assets/sqlite/sql-vfs-bundle.js';
 
@@ -3270,9 +3270,9 @@ onAuthStateChanged(auth, async (user) => {
             } else { await hydrateUserState({ role: 'STUDENT' }); }
         } catch (error) { }
     } else {
-        if (localStorage.getItem('edeetos_guest_mode') === 'true') {
+if (localStorage.getItem('edeetos_guest_mode') === 'true') {
             isPremiumUser = false;
-            if (window.loadDataAndBuildTree) await window.loadDataAndBuildTree(); // defined in Part 1
+            await loadDataAndBuildTree();
             const lockUI = () => alert("Please register an account to access this feature.");
             const btnMistakes = document.getElementById('btn-practice-mistakes');
             if (btnMistakes) { btnMistakes.disabled = false; btnMistakes.onclick = lockUI; }

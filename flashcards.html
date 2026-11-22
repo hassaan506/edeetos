@@ -14,26 +14,30 @@
 </head>
 <body>
 
-<nav class="navbar">
+    <nav class="navbar">
         <div style="display: flex; align-items: center; gap: 12px;">
             <a href="index.html" class="nav-logo">EDEETOS.</a>
             <div class="brand-title">| Active Recall</div>
         </div>
-        <div style="display: flex; gap: 12px; align-items: center;">
-            <button id="dark-mode-toggle" class="btn"><i class="fas fa-moon"></i></button>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="shortcuts-toggle" class="btn" title="Keyboard Shortcuts"><i class="fas fa-keyboard"></i></button>
+            <button id="dark-mode-toggle" class="btn" title="Toggle Theme"><i class="fas fa-moon"></i></button>
             <button onclick="window.location.href='dashboard.html'" class="btn">Exit</button>
         </div>
     </nav>
 
-    <!-- SYSTEM / TOPIC SELECTION -->
+    <!-- SYSTEM / DECK / CHAPTER / TOPIC SELECTION -->
     <main class="container" id="selection-screen">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px;">
+        <div class="selection-header">
             <div>
                 <h2 id="selection-title">Select a System</h2>
                 <p id="selection-subtitle" class="subtitle">Choose a medical system to begin reviewing.</p>
             </div>
             <button id="btn-back" class="btn" style="display: none;">Back</button>
         </div>
+
+        <!-- FULL DECK & RANDOMIZER BAR -->
+        <div id="quick-study-bar" class="quick-study-bar" style="display: none;"></div>
         
         <div id="deck-grid" class="grid">
             <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-family: var(--font-mono);">
@@ -42,12 +46,12 @@
         </div>
     </main>
 
-<!-- FLASHCARD UI (NARROW CENTERED COLUMN) -->
+    <!-- FLASHCARD UI -->
     <main class="container" id="training-screen" style="display: none;">
         <div class="fc-training-wrapper">
             
             <div class="fc-toolbar">
-                <button id="btn-back-decks" class="btn">Back to Topics</button>
+                <button id="btn-back-decks" class="btn"><i class="fas fa-arrow-left"></i> <span class="hide-mobile">Back</span></button>
                 <div class="fc-stats">
                     Card 
                     <input type="number" id="fc-jump-input" class="jump-input" min="1" value="1">
@@ -56,37 +60,25 @@
                 </div>
             </div>
             
-            <div class="fc-perspective" id="flashcard-container">
+            <div class="fc-perspective mode-3d" id="flashcard-container">
                 <div class="fc-inner" id="flashcard-inner">
                     
-                    <!-- FRONT OF CARD -->
+                    <!-- FRONT -->
                     <div class="fc-face fc-front">
-                        <div class="fc-meta" id="fc-meta">System > Topic</div>
-                        
+                        <div class="fc-meta" id="fc-meta-front">System > Chapter > Topic</div>
                         <div class="fc-content-wrapper">
                             <div class="fc-question" id="fc-stem">Loading question...</div>
-                            <div id="fc-image-front" class="fc-image-box" style="display: none;">
-                                <img src="" alt="Clinical Image">
-                            </div>
                         </div>
-
                         <div class="fc-click-hint">CLICK CARD TO REVEAL</div>
                     </div>
 
-                    <!-- BACK OF CARD -->
+                    <!-- BACK -->
                     <div class="fc-face fc-back">
-                        <div class="fc-meta">Verified Answer</div>
-                        
+                        <div class="fc-meta" id="fc-meta-back">VERIFIED ANSWER</div>
                         <div class="fc-content-wrapper">
                             <div id="fc-answer" class="fc-answer">Loading answer...</div>
-                            <div id="fc-trick-container" style="display: none;">
-                                <div id="fc-trick" class="fc-trick"></div>
-                            </div>
-                            <div id="fc-image-back" class="fc-image-box" style="display: none;">
-                                <img src="" alt="Explanation Image">
-                            </div>
+                            <div id="fc-trick" class="fc-trick" style="display: none;"></div>
                         </div>
-                        
                         <div class="fc-click-hint" style="color: var(--text-muted);">SELECT AN OUTCOME BELOW</div>
                     </div>
                     
@@ -94,7 +86,11 @@
             </div>
 
             <div class="fc-action-bar">
-                <button id="btn-prev-card" class="btn" style="display: none;">Previous</button>
+                <button id="btn-prev-card" class="btn" style="visibility: hidden;"><i class="fas fa-chevron-left"></i></button>
+                
+                <div id="fc-center-actions" class="center-actions" style="display: none;">
+                    <!-- Details & Image Buttons Inject Here -->
+                </div>
                 
                 <div id="fc-eval-controls" class="eval-buttons" style="display: none;">
                     <button class="btn btn-danger" id="btn-eval-hard">Review Again</button>
@@ -104,6 +100,25 @@
 
         </div>
     </main>
+
+    <!-- SHORTCUTS MODAL -->
+    <div id="shortcuts-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Keyboard Shortcuts</h3>
+                <button id="shortcuts-close" class="btn btn-outline" style="margin: 0; padding: 4px 8px;"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="shortcut-list">
+                <div class="shortcut-item"><span>Reveal Answer</span> <span><kbd>Space</kbd> / <kbd>Enter</kbd></span></div>
+                <div class="shortcut-item"><span>Mark 'Got It'</span> <span><kbd>&rarr;</kbd> (Right Arrow)</span></div>
+                <div class="shortcut-item"><span>Mark 'Review Again'</span> <kbd>R</kbd></div>
+                <div class="shortcut-item"><span>Previous Card</span> <span><kbd>&larr;</kbd> (Left Arrow)</span></div>
+                <div class="shortcut-item"><span>Toggle Details</span> <kbd>D</kbd></div>
+                <div class="shortcut-item"><span>View Image</span> <kbd>I</kbd></div>
+                <div class="shortcut-item"><span>Close Modals</span> <kbd>Esc</kbd></div>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="flashcards.js"></script>
 </body>

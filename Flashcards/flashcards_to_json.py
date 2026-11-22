@@ -140,14 +140,22 @@ def compile_flashcards():
                 if not fc_id:
                     fc_id = generate_unique_id({q.get("FlashcardID") for q in flashcards})
 
+                # Ensure line breaks in CSV are preserved in JSON
+                stem_raw = get_column_value(row, {'stem', 'question'})
+                answer_raw = get_column_value(row, {'answer', 'correctanswer'})
+                
+                # Replace literal backslash-n strings if they exist, and normalize newlines
+                stem_clean = stem_raw.replace('\\n', '\n').replace('\r\n', '\n')
+                answer_clean = answer_raw.replace('\\n', '\n').replace('\r\n', '\n')
+
                 # Build the exact JSON schema the web app expects
                 fc_obj = {
                     "FlashcardID": fc_id,
                     "System": get_column_value(row, {'system'}),
                     "Chapter": get_column_value(row, {'chapter'}),
                     "Topic": get_column_value(row, {'topic'}),
-                    "Stem": get_column_value(row, {'stem', 'question'}),
-                    "Answer": get_column_value(row, {'answer', 'correctanswer'}),
+                    "Stem": stem_clean,
+                    "Answer": answer_clean,
                     "Trick": get_column_value(row, {'trick', 'mnemonic', 'trick/mnemonic'}),
                     "Image": get_column_value(row, {'image', 'img', 'picture'}),
                     "HighYield": is_high_yield(get_column_value(row, {'highyield', 'high yield', 'high-yield'}))
