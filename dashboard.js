@@ -315,10 +315,10 @@ onAuthStateChanged(auth, async (user) => {
 
                 if (userRoleUpper === 'STUDENT' || hasActiveSubscription) checkAssignedExams();
 
-                // LOAD ALL PERFORMANCE DATA & CHARTS
+// LOAD ALL PERFORMANCE DATA & CHARTS
                 await Promise.all([
                     loadAllPerformanceData(user.uid, currentUserData.selectedCourse, userRoleUpper),
-                    loadFlashcardAnalytics()
+                    loadFlashcardAnalytics(user.uid)
                 ]);
             }
         } catch (error) {
@@ -649,8 +649,24 @@ function getFlashcardId(card) {
     return "fc_" + hash;
 }
 
-async function loadFlashcardAnalytics() {
-    const attemptedMap = JSON.parse(localStorage.getItem('edeetos_fc_attempts') || '{}');
+async function loadFlashcardAnalytics(uid = null) {
+    let attemptedMap = JSON.parse(localStorage.getItem('edeetos_fc_attempts') || '{}');
+
+    if (uid) {
+        const userStorageKey = `edeetos_fc_attempts_${uid}`;
+        const localUserAttempts = JSON.parse(localStorage.getItem(userStorageKey) || '{}');
+        attemptedMap = { ...attemptedMap, ...localUserAttempts };
+
+        try {
+            const snap = await getDoc(doc(db, 'users', uid, 'flashcards', 'progress'));
+            if (snap.exists() && snap.data().attemptedCards) {
+                attemptedMap = { ...attemptedMap, ...snap.data().attemptedCards };
+                localStorage.setItem(userStorageKey, JSON.stringify(attemptedMap));
+            }
+        } catch (e) {
+            console.error('Failed to load flashcard analytics from Firestore:', e);
+        }
+    }
     const systemStats = [];
     let grandTotal = 0;
     let grandCompleted = 0;

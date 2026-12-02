@@ -1,5 +1,6 @@
-import { auth } from './firebase-config.js';
+import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 function attachDarkMode() {
     const darkModeBtn = document.getElementById('dark-mode-toggle');
@@ -45,10 +46,11 @@ window.onclick = (e) => {
     if (e.target === imgModal) imgModal.classList.remove('active');
 };
 
+let currentUser = null;
 let activeDeck = [];
 let activeDeckLabel = '';
 let currentIndex = 0;
-let attemptedCards = JSON.parse(localStorage.getItem('edeetos_fc_attempts') || '{}');
+let attemptedCards = {};
 let deckCache = {};
 
 // Navigation state
@@ -94,6 +96,40 @@ deckGrid.onmousemove = e => {
     }
 };
 
+function getLocalStorageKey(uid) {
+    return uid ? `edeetos_fc_attempts_${uid}` : 'edeetos_fc_attempts';
+}
+
+async function loadUserProgress(user) {
+    const userStorageKey = getLocalStorageKey(user.uid);
+    const localUserAttempts = JSON.parse(localStorage.getItem(userStorageKey) || '{}');
+    const legacyAttempts = JSON.parse(localStorage.getItem('edeetos_fc_attempts') || '{}');
+    let merged = { ...legacyAttempts, ...localUserAttempts };
+
+    try {
+        const progressRef = doc(db, 'users', user.uid, 'flashcards', 'progress');
+        const snap = await getDoc(progressRef);
+        const cloudAttempts = snap.exists() && snap.data().attemptedCards ? snap.data().attemptedCards : {};
+
+        merged = { ...merged, ...cloudAttempts };
+        attemptedCards = merged;
+        localStorage.setItem(userStorageKey, JSON.stringify(attemptedCards));
+
+        // If local had progress not yet in Firestore, push it up
+        const hasUnsyncedLocal = Object.keys(merged).some(id => !cloudAttempts[id]);
+        if (hasUnsyncedLocal) {
+            await setDoc(progressRef, {
+                attemptedCards: merged,
+                totalSolved: Object.keys(merged).length,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+        }
+    } catch (err) {
+        console.error('Failed to load flashcard progress from Firestore:', err);
+        attemptedCards = merged;
+    }
+}
+
 function tagCards(cards, isAnki) {
     return cards.map(c => ({ ...c, _isAnki: isAnki }));
 }
@@ -120,8 +156,13 @@ async function prefetchAllDecks() {
 
 onAuthStateChanged(auth, async (user) => {
     if (user) {
+        currentUser = user;
         buildSystemSelection();
-        await prefetchAllDecks();
+        await Promise.all([
+            loadUserProgress(user),
+            prefetchAllDecks()
+        ]);
+        buildSystemSelection();
     } else {
         window.location.href = 'login.html';
     }
@@ -137,11 +178,26 @@ function getCardId(card) {
     return "fc_" + hash;
 }
 
-function markCardAttempted(card) {
+async function markCardAttempted(card) {
     const id = getCardId(card);
     if (!attemptedCards[id]) {
         attemptedCards[id] = true;
-        localStorage.setItem('edeetos_fc_attempts', JSON.stringify(attemptedCards));
+
+        if (currentUser) {
+            localStorage.setItem(getLocalStorageKey(currentUser.uid), JSON.stringify(attemptedCards));
+            try {
+                const progressRef = doc(db, 'users', currentUser.uid, 'flashcards', 'progress');
+                await setDoc(progressRef, {
+                    attemptedCards: { [id]: true },
+                    totalSolved: Object.keys(attemptedCards).length,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                console.error('Failed to save flashcard progress to Firestore:', err);
+            }
+        } else {
+            localStorage.setItem('edeetos_fc_attempts', JSON.stringify(attemptedCards));
+        }
     }
 }
 
@@ -169,8 +225,8 @@ function renderQuickStudyBar(poolCards, scopeLabel, backCallback, sourcePools = 
 
     const getActiveLabel = () => {
         if (!sourcePools) return scopeLabel;
-        if (activeKey === 'edeetos') return `${scopeLabel} (EDEETOS)`;
-        if (activeKey === 'community') return `${scopeLabel} (Community)`;
+        if (activeKey === 'edeetos') return `${scopeLabel} (Core Deck)`;
+        if (activeKey === 'community') return `${scopeLabel} (Rapid Recall)`;
         return `${scopeLabel} (Both Decks)`;
     };
 
@@ -190,8 +246,8 @@ function renderQuickStudyBar(poolCards, scopeLabel, backCallback, sourcePools = 
             ${showFilter ? `
                 <div class="source-filter-group" id="qs-source-filter">
                     <button type="button" class="filter-pill active" data-source="both">Both</button>
-                    <button type="button" class="filter-pill" data-source="edeetos">EDEETOS</button>
-                    <button type="button" class="filter-pill" data-source="community">Community</button>
+                    <button type="button" class="filter-pill" data-source="edeetos">Core</button>
+                    <button type="button" class="filter-pill" data-source="community">Rapid Recall</button>
                 </div>
             ` : ''}
         </div>
@@ -309,7 +365,7 @@ function buildSystemSelection() {
 }
 
 // ==========================================
-// LEVEL 2: DECK SOURCE (EDEETOS vs COMMUNITY) + FULL SYSTEM STUDY
+// LEVEL 2: DECK SOURCE (CORE DECK vs RAPID RECALL) + FULL SYSTEM STUDY
 // ==========================================
 function buildSourceSelection(sysId, sysTitle) {
     currentSystem = sysId;
@@ -340,8 +396,8 @@ function buildSourceSelection(sysId, sysTitle) {
     );
 
     const sources = [
-        { id: sysId, title: 'EDEETOS Deck' },
-        { id: `${sysId} Anki`, title: 'Community Deck' }
+        { id: sysId, title: 'Core Deck' },
+        { id: `${sysId} Anki`, title: 'Rapid Recall' }
     ];
 
     sources.forEach(src => {
@@ -363,6 +419,7 @@ function buildSourceSelection(sysId, sysTitle) {
         deckGrid.appendChild(cardEl);
     });
 }
+
 // ==========================================
 // LEVEL 3: CHAPTERS + FULL DECK STUDY
 // ==========================================
@@ -555,7 +612,7 @@ function renderCard() {
         backAnswerContainer.innerHTML = tempDiv2.innerHTML.replace(/\n/g, '<br>');
     }
 
-    // Details button
+    // Details button (shown after reveal)
     if (explanation) {
         const expDiv = document.createElement('div');
         expDiv.className = 'extra-content';
@@ -567,8 +624,9 @@ function renderCard() {
         backAnswerContainer.appendChild(expDiv);
 
         const detailsBtn = document.createElement('button');
-        detailsBtn.className = 'btn btn-secondary';
+        detailsBtn.className = 'btn btn-secondary reveal-only';
         detailsBtn.id = 'btn-view-details';
+        detailsBtn.style.display = 'none';
         detailsBtn.innerHTML = '<i class="fas fa-align-left"></i> <span class="hide-mobile">Details</span>';
         detailsBtn.onclick = (ev) => {
             ev.stopPropagation();
@@ -583,14 +641,24 @@ function renderCard() {
         centerActions.appendChild(detailsBtn);
     }
 
-    // Image button(s) — supports single or comma-separated multiple images
+    // Image button(s) — if an Anki/cloze card has 2+ images, show Image 1 before reveal and the rest after
     if (card.Image && card.Image.trim() !== "") {
         const imgList = card.Image.split(',').map(s => s.trim()).filter(Boolean);
+        const showFirstBeforeReveal = isAnkiMode && imgList.length >= 2;
+
         imgList.forEach((imgFile, idx) => {
             const imgSrc = isAnkiMode ? `Flashcards/AnkiImages/${imgFile}` : imgFile;
             const imgBtn = document.createElement('button');
             imgBtn.className = 'btn btn-secondary';
             if (idx === 0) imgBtn.id = 'btn-view-image';
+
+            if (showFirstBeforeReveal && idx === 0) {
+                centerActions.style.display = 'flex';
+            } else {
+                imgBtn.classList.add('reveal-only');
+                imgBtn.style.display = 'none';
+            }
+
             const label = imgList.length > 1 ? `Image ${idx + 1}` : 'Image';
             imgBtn.innerHTML = `<i class="fas fa-image"></i> <span class="hide-mobile">${label}</span>`;
             imgBtn.onclick = (ev) => {
@@ -619,7 +687,10 @@ document.getElementById('flashcard-container').onclick = () => {
     if (!flashcardInner.classList.contains('flipped')) {
         flashcardInner.classList.add('flipped');
         evalControls.style.display = 'flex';
-        if (centerActions.innerHTML.trim() !== '') {
+        centerActions.querySelectorAll('.reveal-only').forEach(btn => {
+            btn.style.display = 'inline-flex';
+        });
+        if (centerActions.children.length > 0) {
             centerActions.style.display = 'flex';
         }
     }
@@ -705,10 +776,13 @@ document.addEventListener('keydown', (e) => {
                 const viewDetailsBtn = document.getElementById('btn-view-details');
                 if (viewDetailsBtn) viewDetailsBtn.click();
             }
-            if (e.key.toLowerCase() === 'i') {
+        }
+
+        if (e.key.toLowerCase() === 'i') {
+            const viewImgBtn = document.getElementById('btn-view-image');
+            if (viewImgBtn && viewImgBtn.style.display !== 'none') {
                 e.preventDefault();
-                const viewImgBtn = document.getElementById('btn-view-image');
-                if (viewImgBtn) viewImgBtn.click();
+                viewImgBtn.click();
             }
         }
 

@@ -533,6 +533,17 @@ function showMustAnswerModal() {
 }
 
 let quillHint, quillExplanation, quillQuestion;
+function fitQuestionToCard() {
+    if (!cardEl) return;
+    let scale = 1;
+    cardEl.style.setProperty('--q-scale', scale);
+
+    while (cardEl.scrollHeight > cardEl.clientHeight + 2 && scale > 0.62) {
+        scale = Math.round((scale - 0.04) * 100) / 100;
+        cardEl.style.setProperty('--q-scale', scale);
+    }
+}
+window.addEventListener('resize', fitQuestionToCard);
 
 function loadQuestion(index) {
     try { 
@@ -651,32 +662,46 @@ function loadQuestion(index) {
 
 if ((yearList.length > 0 || examList.length > 0 || specList.length > 0) && !isExamMode) {
                 examYearInfo.classList.remove('hidden');
-                
-                // Render directly into the wrapping flex container
-                specList.forEach(sp => {
-                    if (sp.trim()) {
-                        const s = document.createElement('span');
-                        s.className = 'meta-pill-purple';
-                        s.textContent = sp.trim();
-                        examYearInfo.appendChild(s);
-                    }
-                });
 
-                if (yearList.length > 0) {
+                // 1. Year Row
+                const cleanYears = yearList.map(yr => yr.trim()).filter(Boolean);
+                if (cleanYears.length > 0) {
+                    const yearRow = document.createElement('div');
+                    yearRow.className = 'meta-row';
                     const y = document.createElement('span');
                     y.className = 'meta-pill-year';
-                    y.textContent = yearList.map(yr => yr.trim()).join(', ');
-                    examYearInfo.appendChild(y);
+                    y.textContent = cleanYears.join(', ');
+                    yearRow.appendChild(y);
+                    examYearInfo.appendChild(yearRow);
                 }
-                
-                examList.forEach(ex => {
-                    if (ex.trim()) {
+
+                // 2. Specialty Row
+                const cleanSpecs = specList.map(sp => sp.trim()).filter(Boolean);
+                if (cleanSpecs.length > 0) {
+                    const specRow = document.createElement('div');
+                    specRow.className = 'meta-row';
+                    cleanSpecs.forEach(sp => {
+                        const s = document.createElement('span');
+                        s.className = 'meta-pill-purple';
+                        s.textContent = sp;
+                        specRow.appendChild(s);
+                    });
+                    examYearInfo.appendChild(specRow);
+                }
+
+                // 3. Exams Row
+                const cleanExams = examList.map(ex => ex.trim()).filter(Boolean);
+                if (cleanExams.length > 0) {
+                    const examRow = document.createElement('div');
+                    examRow.className = 'meta-row';
+                    cleanExams.forEach(ex => {
                         const e = document.createElement('span');
                         e.className = 'meta-pill-sub';
-                        e.textContent = ex.trim();
-                        examYearInfo.appendChild(e);
-                    }
-                });
+                        e.textContent = ex;
+                        examRow.appendChild(e);
+                    });
+                    examYearInfo.appendChild(examRow);
+                }
             } else {
                 examYearInfo.classList.add('hidden');
             }
@@ -1140,7 +1165,8 @@ if (isExamMode && currentQuestionData.userSelectedAnswer === opt.text) {
             };
         }
 
-        updateGridStyles();
+updateGridStyles();
+        requestAnimationFrame(fitQuestionToCard);
 
     } catch (error) { 
         console.error("🚨 CRASH inside loadQuestion:", error);
@@ -2586,262 +2612,6 @@ async function updateSpacedRepetition() {
     } catch (error) {
         console.error("❌ Failed to update spaced repetition:", error);
     }
-}
-
-// ==========================================
-// 12. TAB CLOSURE SAFETY & ADMIN PUSH
-// ==========================================
-function checkAndRestoreAbortedSession() {
-    const backupStr = localStorage.getItem('edeetos_aborted_session_backup');
-    if (backupStr) {
-        if (confirm("We noticed your last practice session ended unexpectedly. Would you like to restore your progress?")) {
-            const backup = JSON.parse(backupStr);
-            quizQueue = backup.queue;
-            initialTotalQuestions = quizQueue.length;
-            currentIndex = backup.index;
-            sessionSeconds = backup.seconds;
-            localStorage.removeItem('edeetos_aborted_session_backup');
-            return true;
-        }
-        localStorage.removeItem('edeetos_aborted_session_backup');
-    }
-    return false;
-}
-
-window.addEventListener('beforeunload', () => {
-    if (!isIntentionalExit && quizQueue && quizQueue.length > 0 && !isExamMode && !activeRoomId) {
-        localStorage.setItem('edeetos_aborted_session_backup', JSON.stringify({
-            queue: quizQueue,
-            config: quizConfig,
-            index: currentIndex,
-            seconds: sessionSeconds
-        }));
-    }
-});
-
-checkAndRestoreAbortedSession();
-
-const btnPushEdits = document.getElementById('btn-push-edits');
-if (btnPushEdits) {
-    btnPushEdits.onclick = async () => {
-let token = sessionStorage.getItem('edeetos_github_pat');
-        if (!token) {
-            token = prompt("Please enter your GitHub Personal Access Token to push edits:\n(This saves securely for this session)");
-            if (!token) return;
-            sessionStorage.setItem('edeetos_github_pat', token);
-        }
-
-        const pendingQueueStr = localStorage.getItem('edeetos_pending_edits');
-        if (!pendingQueueStr) return alert("No pending edits to push.");
-        const pendingQueue = JSON.parse(pendingQueueStr);
-
-        btnPushEdits.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Pushing & Converting...';
-        btnPushEdits.disabled = true;
-
-        try {
-            const Papa = (await import('https://cdn.jsdelivr.net/npm/papaparse@5.4.1/+esm')).default;
-            const { Base64 } = await import('https://cdn.jsdelivr.net/npm/js-base64@3.7.5/+esm');
-
-            const editsByCourse = {};
-            pendingQueue.forEach(edit => {
-                const key = edit.courseFile;
-                if (!editsByCourse[key]) editsByCourse[key] = { isBook: edit.isBook, rows: [] };
-                editsByCourse[key].rows.push(edit.row);
-            });
-
-            const owner = "hassaan506";
-            const repo = "edeetos";
-            const branch = "main";
-
-            const uploadFileToGitHub = async (filePath, contentStr, commitMsg) => {
-                const fileUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
-                let currentSha = null;
-                try {
-                    const getRes = await fetch(fileUrl + `?ref=${branch}`, { headers: { "Authorization": `Bearer ${token}` } });
-                    if (getRes.ok) {
-                        const getJson = await getRes.json();
-                        currentSha = getJson.sha;
-                    }
-                } catch(e) {}
-
-                const bodyData = { message: commitMsg, content: Base64.encode(contentStr), branch: branch };
-                if (currentSha) bodyData.sha = currentSha;
-
-                const putRes = await fetch(fileUrl, {
-                    method: 'PUT',
-                    headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
-                    body: JSON.stringify(bodyData)
-                });
-
-                if (!putRes.ok) {
-                    const err = await putRes.json().catch(() => ({}));
-                    throw new Error(`Failed to upload ${filePath}: ${err.message || putRes.statusText}`);
-                }
-            };
-
-            for (const courseFile of Object.keys(editsByCourse)) {
-                const isBook = editsByCourse[courseFile].isBook;
-                const folder = isBook ? "Books" : "Data";
-                const csvPath = `${folder}/${courseFile}.csv`;
-                const questionsJsonPath = `${folder}/${courseFile}_questions.json`;
-                const metadataJsonPath = `${folder}/${courseFile}_metadata.json`;
-                const hierarchyJsonPath = `${folder}/${courseFile}_hierarchy.json`;
-                
-                const csvUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${csvPath}`;
-
-                const getRes = await fetch(csvUrl + `ref=${branch}`, { headers: { "Authorization": `Bearer ${token}` } });
-                if (!getRes.ok) throw new Error(`Failed to fetch ${csvPath}. Check token permissions.`);
-                
-                const getJson = await getRes.json();
-                const blobUrl = `https://api.github.com/repos/${owner}/${repo}/git/blobs/${getJson.sha}`;
-                const blobRes = await fetch(blobUrl, { headers: { "Authorization": `Bearer ${token}` } });
-                
-                if (!blobRes.ok) throw new Error("Failed to download CSV from GitHub Blob API.");
-                const blobJson = await blobRes.json();
-                
-                const cleanCsvText = Base64.decode(blobJson.content).replace(/^\uFEFF/, '');
-                
-                let parsed = Papa.parse(cleanCsvText, { header: true, skipEmptyLines: true });
-                let rows = parsed.data;
-
-                editsByCourse[courseFile].rows.forEach(updatedRow => {
-                    const qId = updatedRow["QuestionID"];
-                    const actualIdKey = Object.keys(rows[0] || {}).find(k => k.toLowerCase().replace(/\s/g, '') === 'questionid' || k.toLowerCase() === 'id') || "QuestionID";
-                    
-                    let qIndex = -1;
-                    for(let i=0; i<rows.length; i++) {
-                        if (String(rows[i][actualIdKey]).trim() === String(qId).trim() && String(qId).trim() !== "") {
-                            qIndex = i; break;
-                        }
-                    }
-                    
-                    if (qIndex !== -1) {
-                        const targetRow = rows[qIndex];
-                        Object.keys(updatedRow).forEach(newKey => {
-                            const originalKey = Object.keys(targetRow).find(k => k.toLowerCase().replace(/\s/g, '') === newKey.toLowerCase().replace(/\s/g, ''));
-                            targetRow[originalKey || newKey] = updatedRow[newKey];
-                        });
-                    } else {
-                        rows.push(updatedRow);
-                    }
-                });
-
-                let outQs = [];
-                let subTree = {}, sysTree = {}, exTree = {};
-
-                rows.forEach(row => {
-                    const getVal = (names) => {
-                        const key = Object.keys(row).find(k => names.includes(k.toLowerCase().replace(/\s/g, '')));
-                        return key && row[key] ? String(row[key]).trim() : "";
-                    };
-
-                    const qId = getVal(['questionid', 'id']);
-                    if (!qId) return;
-
-                    const subject = getVal(['subject']);
-                    const chapter = getVal(['chapter']);
-                    const topic = getVal(['topic']);
-                    const year = getVal(['year']);
-                    const rawExams = getVal(['exams', 'exam']);
-                    const rawSpecs = getVal(['specialty', 'speciality', 'spec']);
-
-                    const yearsList = year ? year.split(',').map(e => e.trim()).filter(e => e) : [];
-                    const examsList = rawExams ? rawExams.split(',').map(e => e.trim()).filter(e => e) : [];
-                    const specialtyList = rawSpecs ? rawSpecs.split(',').map(e => e.trim()).filter(e => e) : [];
-
-                    let qObj = {
-                        id: qId,
-                        year: yearsList,
-                        specialty: specialtyList,
-                        exams: examsList,
-                        subject: subject,
-                        chapter: chapter,
-                        topic: topic,
-                        difficulty: getVal(['difficulty']),
-                        question: getVal(['question']),
-                        options: {
-                            A: getVal(['optiona']),
-                            B: getVal(['optionb']),
-                            C: getVal(['optionc']),
-                            D: getVal(['optiond']),
-                            E: getVal(['optione'])
-                        },
-					correctAnswer: getVal(['correctanswer']).toUpperCase(),
-                        explanation: getVal(['explanation']),
-                        hint: getVal(['hint']),
-                        Point: getVal(['point'])
-                    };
-
-                    if (isBook) {
-                        qObj.isBookQuestion = true;
-                        qObj.bookName = courseFile;
-                    }
-
-                    outQs.push(qObj);
-
-                    if (subject) {
-                        if (!subTree[subject]) subTree[subject] = {};
-                        if (chapter) {
-                            if (!subTree[subject][chapter]) subTree[subject][chapter] = {};
-                            if (topic) subTree[subject][chapter][topic] = (subTree[subject][chapter][topic] || 0) + 1;
-                        }
-                    }
-                    if (chapter && chapter.toLowerCase().includes('system')) {
-                        if (!sysTree[chapter]) sysTree[chapter] = {};
-                        if (subject) {
-                            if (!sysTree[chapter][subject]) sysTree[chapter][subject] = {};
-                            if (topic) sysTree[chapter][subject][topic] = (sysTree[chapter][subject][topic] || 0) + 1;
-                        }
-                    }
-
-                    examsList.forEach((ex, i) => {
-                        const fbYear = yearsList[i] !== undefined ? yearsList[i] : (yearsList[yearsList.length - 1] || "Unknown Year");
-                        const fbSpec = specialtyList[i] !== undefined ? specialtyList[i] : (specialtyList[specialtyList.length - 1] || "Unknown Specialty");
-                        
-                        const { examYear, examSpec } = parseExamInfo(ex, fbYear, fbSpec);
-                        
-                        if (!exTree[examYear]) exTree[examYear] = {};
-                        if (!exTree[examYear][examSpec]) exTree[examYear][examSpec] = {};
-                        if (!exTree[examYear][examSpec][ex]) exTree[examYear][examSpec][ex] = 0;
-                        exTree[examYear][examSpec][ex]++;
-                    });
-                });
-
-                const commitMsg = `Admin Panel: Updated ${editsByCourse[courseFile].rows.length} question(s) & synced JSON`;
-                
-                await uploadFileToGitHub(csvPath, Papa.unparse(rows), commitMsg);
-                
-                if (isBook) {
-                    await uploadFileToGitHub(questionsJsonPath, JSON.stringify(outQs, null, 4), commitMsg);
-                } else {
-                    const metadataList = outQs.map(q => ({
-                        id: q.id,
-                        year: q.year,
-                        exams: q.exams,
-                        subject: q.subject,
-                        chapter: q.chapter,
-                        topic: q.topic,
-                        difficulty: q.difficulty
-                    }));
-                    await uploadFileToGitHub(metadataJsonPath, JSON.stringify(metadataList), commitMsg);
-                }
-                
-                const hierarchyObj = { subjects: subTree, systems: sysTree, exams: exTree };
-                await uploadFileToGitHub(hierarchyJsonPath, JSON.stringify(hierarchyObj, null, 4), commitMsg);
-            }
-
-            alert(`✅ Success! CSV, Metadata, and Hierarchy synced to GitHub.\n\n⚠️ IMPORTANT: You MUST run your Python script locally to generate and push the updated micro-chunks (Subjects/Systems/Exams).`);
-            localStorage.removeItem('edeetos_pending_edits');
-            btnPushEdits.classList.add('hidden');
-
-        } catch (error) {
-            console.error(error);
-            alert("❌ Push Failed: " + error.message);
-            const pendingEditsCount = document.getElementById('pending-edits-count');
-            if (pendingEditsCount) pendingEditsCount.textContent = pendingQueue.length;
-            btnPushEdits.disabled = false;
-        }
-    };
 }
 
 // ==========================================
