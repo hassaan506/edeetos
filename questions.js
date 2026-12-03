@@ -103,6 +103,7 @@ let viewSpecificStats = {
 
 const loadedBooksCache = {};
 window.isSearchEngineLoading = false;
+let searchInitPromise = null;
 window.activeChunksCache = new Proxy({}, {
     set: function (target, prop, value) {
         target[prop] = value;
@@ -400,12 +401,10 @@ function changeView(viewName, titleText) {
         renderGrid();
     }
     if (typeof updateDashboardUI === 'function') updateDashboardUI();
-    // Mentor init happens in part 2, referenced here safely
     if (window.initMentorFeatures) window.initMentorFeatures();
 }
 
 function restoreLastState() {
-    // switchMode is defined in part 2, calling it safely if initialized
     if (window.switchMode) window.switchMode('practice');
     const lastView = localStorage.getItem('edeetos_last_view') || 'subject';
     const lastTitle = localStorage.getItem('edeetos_last_title') || 'Subject Wise';
@@ -553,7 +552,7 @@ function renderBooksGrid() {
 
         const clone = template.content.cloneNode(true);
         const card = clone.querySelector('.feature-card');
-        card.textContent = ''; // Clear default feature content
+        card.textContent = '';
 
         const bookClone = bookTemplate.content.cloneNode(true);
         const titleEl = bookClone.querySelector('.book-title');
@@ -595,9 +594,55 @@ function renderBooksGrid() {
 // ==========================================
 // 6. GLOBAL SEARCH SYSTEM (SQLITE HTTP-VFS)
 // ==========================================
+async function initSearchEngine() {
+    if (window.sqlWorker) return window.sqlWorker;
+    if (searchInitPromise) return searchInitPromise;
+
+    window.isSearchEngineLoading = true;
+    if (globalSearch) globalSearch.placeholder = "Booting Search Engine...";
+
+    searchInitPromise = (async () => {
+        try {
+            const workerUrl = new URL('./assets/sqlite/sqlite.worker.js', window.location.href).href;
+            const wasmUrl = new URL('./assets/sqlite/sql-wasm.wasm', window.location.href).href;
+            const dbUrl = new URL(`./Data/${activeCourse}_search_index.sqlite.zip`, window.location.href).href;
+
+            const worker = await createDbWorker(
+                [{ from: "inline", config: { serverMode: "full", url: dbUrl, requestChunkSize: 4096 } }],
+                workerUrl, wasmUrl, 10 * 1024 * 1024
+            );
+            window.sqlWorker = worker;
+            if (globalSearch) globalSearch.placeholder = "Search keywords among questions...";
+            return worker;
+        } catch (e) {
+            console.error("Search engine initialization failed:", e);
+            if (globalSearch) globalSearch.placeholder = "Search topics and keywords...";
+            return null;
+        } finally {
+            window.isSearchEngineLoading = false;
+            searchInitPromise = null;
+        }
+    })();
+
+    return searchInitPromise;
+}
+
+function searchMetadataFallback(query) {
+    return globalMetadata.filter(q => {
+        const qId = String(getQID(q));
+        const text = (q.question || q.Question || "").toLowerCase();
+        const hierarchyText = `${q.Subject || q.subject || ''} ${q.Chapter || q.chapter || ''} ${q.Topic || q.topic || ''} ${q.Subtopic || q.subtopic || ''}`.toLowerCase();
+        if (!text.includes(query) && !hierarchyText.includes(query) && !qId.toLowerCase().includes(query)) return false;
+        if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(qId) || globalPracticeMistakes.includes(qId) || globalExamMistakes.includes(qId))) return false;
+        if (!passesDifficultyFilter(q)) return false;
+        return true;
+    }).slice(0, 100);
+}
+
 if (btnOpenSearchModal) {
     btnOpenSearchModal.addEventListener('click', () => {
         if (searchModal) searchModal.style.display = 'flex';
+        if (currentView !== 'book') initSearchEngine();
         if (globalSearch) setTimeout(() => globalSearch.focus(), 100);
     });
 }
@@ -615,27 +660,9 @@ if (searchModal) {
 }
 
 if (globalSearch && searchDropdown) {
-    let sqlWorker = window.sqlWorker || null;
-    let isSearchEngineLoading = false;
-
-    globalSearch.addEventListener('focus', async () => {
-        if (!sqlWorker && !isSearchEngineLoading && currentView !== 'book') {
-            isSearchEngineLoading = true;
-            globalSearch.placeholder = "Booting Search Engine...";
-            try {
-                const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                const baseUrl = isLocal ? '.' : 'https://hassaan506.github.io/edeetos';
-                const workerUrl = `${baseUrl}/assets/sqlite/sqlite.worker.js`;
-                const wasmUrl = `${baseUrl}/assets/sqlite/sql-wasm.wasm`;
-                sqlWorker = await createDbWorker(
-                    [{ from: "inline", config: { serverMode: "full", url: `${baseUrl}/Data/${activeCourse}_search_index.sqlite.zip`, requestChunkSize: 4096 } }],
-                    workerUrl, wasmUrl, 10 * 1024 * 1024
-                );
-                globalSearch.placeholder = "Search keywords among questions...";
-            } catch (e) {
-                globalSearch.placeholder = "Search unavailable";
-            }
-            isSearchEngineLoading = false;
+    globalSearch.addEventListener('focus', () => {
+        if (currentView !== 'book' && !window.sqlWorker) {
+            initSearchEngine();
         }
     });
 
@@ -649,7 +676,7 @@ if (globalSearch && searchDropdown) {
         }
 
         searchTimeout = setTimeout(async () => {
-            let isBookView = currentView === 'book';
+            const isBookView = currentView === 'book';
 
             if (isBookView) {
                 if (!activeCustomPool || activeCustomPool.length === 0) {
@@ -666,7 +693,7 @@ if (globalSearch && searchDropdown) {
                 const matchedMeta = activeCustomPool.filter(q => {
                     const qId = String(getQID(q));
                     const text = (q.question || q.Question || "").toLowerCase();
-                    const hierarchyText = `${q.Subject || q.subject || ''} ${q.Chapter || q.chapter || ''}${q.Topic || q.topic || ''}`.toLowerCase();
+                    const hierarchyText = `${q.Subject || q.subject || ''} ${q.Chapter || q.chapter || ''} ${q.Topic || q.topic || ''}`.toLowerCase();
                     const isMatch = text.includes(query) || hierarchyText.includes(query);
                     if (!isMatch) return false;
                     if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(qId) || globalPracticeMistakes.includes(qId) || globalExamMistakes.includes(qId))) return false;
@@ -678,15 +705,37 @@ if (globalSearch && searchDropdown) {
                 return;
             }
 
-            if (!window.sqlWorker) return;
-            const safeQuery = query.replace(/"/g, '""');
+            if (!window.sqlWorker) {
+                searchDropdown.textContent = '';
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'search-item';
+                loadingDiv.style.color = '#94a3b8';
+                loadingDiv.textContent = 'Loading search index...';
+                searchDropdown.appendChild(loadingDiv);
+                searchDropdown.style.display = 'block';
+                await initSearchEngine();
+            }
+
+            if (!window.sqlWorker) {
+                const fallbackMatches = searchMetadataFallback(query);
+                renderSearchResults(fallbackMatches, query);
+                return;
+            }
+
+            const ftsQuery = query
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(term => `"${term.replace(/"/g, '""')}"*`)
+                .join(' ');
+            const sqlSafeFts = ftsQuery.replace(/'/g, "''");
 
             try {
-                const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '"${safeQuery}" *' LIMIT 100`;
+                const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${sqlSafeFts}' LIMIT 100`;
                 const results = await window.sqlWorker.db.query(sqlQuery);
 
                 const matchedMeta = results.map(r => {
-                    if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(r.id) || globalPracticeMistakes.includes(r.id) || globalExamMistakes.includes(r.id))) return null;
+                    const rId = String(r.id);
+                    if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(rId) || globalPracticeMistakes.includes(rId) || globalExamMistakes.includes(rId))) return null;
                     if (diffEasyFilter || diffMediumFilter || diffHardFilter) {
                         const easy = diffEasyFilter?.checked; const medium = diffMediumFilter?.checked; const hard = diffHardFilter?.checked;
                         if (easy || medium || hard) {
@@ -694,11 +743,15 @@ if (globalSearch && searchDropdown) {
                             if (!(easy && diff === 'easy') && !(medium && diff === 'medium') && !(hard && diff === 'hard')) { return null; }
                         }
                     }
-                    return { id: r.id, QuestionID: r.id, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false, _snippet: r.snippet };
+                    return { id: rId, QuestionID: rId, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false, _snippet: r.snippet };
                 }).filter(q => q !== null);
 
                 renderSearchResults(matchedMeta, query);
-            } catch (e) { }
+            } catch (err) {
+                console.error("SQLite search query failed, falling back to metadata search:", err);
+                const fallbackMatches = searchMetadataFallback(query);
+                renderSearchResults(fallbackMatches, query);
+            }
         }, 300);
     });
 }
@@ -714,19 +767,21 @@ function renderSearchResults(matchedMeta, query) {
     } else {
         const limitCount = Math.min(matchedMeta.length, 50);
         const heroTemplate = document.getElementById('tpl-search-hero');
-        const heroClone = heroTemplate.content.cloneNode(true);
-        const heroBtn = heroClone.querySelector('.search-hero-btn');
-        heroClone.querySelector('.search-hero-text').textContent = `Create Quiz from Search (${limitCount} Qs)`;
+        if (heroTemplate) {
+            const heroClone = heroTemplate.content.cloneNode(true);
+            const heroBtn = heroClone.querySelector('.search-hero-btn');
+            heroClone.querySelector('.search-hero-text').textContent = `Create Quiz from Search (${limitCount} Qs)`;
 
-        heroBtn.onclick = async () => {
-            searchDropdown.style.display = 'none';
-            if (searchModal) searchModal.style.display = 'none';
-            globalSearch.value = '';
-            const pool = matchedMeta.slice(0, 50);
-            const hydratedPool = await window.hydrateQuestions(pool); // Reference global scoped
-            window.launchQuiz(hydratedPool, 'practice', 0, `Search: ${query}`);
-        };
-        searchDropdown.appendChild(heroClone);
+            heroBtn.onclick = async () => {
+                searchDropdown.style.display = 'none';
+                if (searchModal) searchModal.style.display = 'none';
+                globalSearch.value = '';
+                const pool = matchedMeta.slice(0, 50);
+                const hydratedPool = await window.hydrateQuestions(pool);
+                window.launchQuiz(hydratedPool, 'practice', 0, `Search: ${query}`);
+            };
+            searchDropdown.appendChild(heroClone);
+        }
 
         matchedMeta.slice(0, 30).forEach(q => {
             const div = document.createElement('div');
@@ -749,7 +804,6 @@ function renderSearchResults(matchedMeta, query) {
             snippetDiv.style.color = '#94a3b8';
             if (q._snippet) {
                 const tempEl = document.createElement('span');
-                // Removing raw HTML tags from SQLite return
                 tempEl.textContent = q._snippet.replace(/<b>/g, '').replace(/<\/b>/g, '');
                 snippetDiv.appendChild(tempEl);
             } else {
@@ -765,7 +819,7 @@ function renderSearchResults(matchedMeta, query) {
                 searchDropdown.style.display = 'none';
                 if (searchModal) searchModal.style.display = 'none';
                 globalSearch.value = '';
-                const hydratedPool = await window.hydrateQuestions([q]); // Reference global scoped
+                const hydratedPool = await window.hydrateQuestions([q]);
                 window.launchQuiz(hydratedPool, 'practice', 0);
             };
             searchDropdown.appendChild(div);
@@ -824,26 +878,9 @@ async function loadDataAndBuildTree() {
         systemTree = hierarchyData.systems || {};
         examTree = hierarchyData.exams || {};
 
-        // MODIFIED: Await the fetching of metadata before we render the grid
-        // to ensure manual filters process the full dataset reliably.
         await fetchAllMetadata();
 
-        if (!window.sqlWorker && !window.isSearchEngineLoading) {
-            window.isSearchEngineLoading = true;
-            (async () => {
-                try {
-                    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                    const baseUrl = isLocal ? '.' : 'https://hassaan506.github.io/edeetos';
-                    const workerUrl = `${baseUrl}/assets/sqlite/sqlite.worker.js`;
-                    const wasmUrl = `${baseUrl}/assets/sqlite/sql-wasm.wasm`;
-                    window.sqlWorker = await createDbWorker(
-                        [{ from: "inline", config: { serverMode: "full", url: `${baseUrl}/Data/${activeCourse}_search_index.sqlite.zip`, requestChunkSize: 4096 } }],
-                        workerUrl, wasmUrl, 10 * 1024 * 1024
-                    );
-                } catch (e) { }
-                window.isSearchEngineLoading = false;
-            })();
-        }
+        initSearchEngine();
 
         renderGrid();
     } catch (error) { }
@@ -1291,8 +1328,6 @@ function getQuestionCount(view, pathArr, customPool = null) {
     }
 
     if (pool && pool.length > 0) {
-        // Universal Normalizer that ignores casing and trims trailing empty spaces 
-        // to prevent false-negative filters causing massive question drops
         const norm = (val) => String(val || "").trim().toLowerCase();
 
         if (paths.length === 0) {
@@ -1307,7 +1342,7 @@ function getQuestionCount(view, pathArr, customPool = null) {
             if (!passesDifficultyFilter(q)) return false;
             if (!isGlobalPopupActive && unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))) return false;
 
-const qSubj = norm(q.Subject || q.subject);
+            const qSubj = norm(q.Subject || q.subject);
             const qChap = norm(q.Chapter || q.chapter);
             const qTop = norm(q.Topic || q.topic);
             const qSubTop = norm(q.Subtopic || q.subtopic);
@@ -1460,7 +1495,6 @@ function switchMode(mode) {
         }
     }
 
-    // Note: renderBooksGrid and renderGrid are declared in Part 1
     if (currentView === 'book') renderBooksGrid();
     else renderGrid();
 
@@ -1468,7 +1502,6 @@ function switchMode(mode) {
         const current = popupHistory[popupHistory.length - 1];
         if (current) {
             popupHistory.pop();
-            // Note: openPopup is declared in Part 1
             openPopup(current.title, current.dataObj, current.level, current.pathArr, true);
         }
     }
@@ -1539,7 +1572,7 @@ if (document.getElementById('btn-confirm-join')) {
                 const subjects = Object.keys(hierarchyData.subjects || {});
 
                 const metaPromises = subjects.map(async (subj) => {
-                    const subjClean = String(subj).toLowerCase().trim().replace(/[\\/*?:"<>|\\s]+/g, '_').replace(/^_+|_+$/g, '');
+                    const subjClean = String(subj).toLowerCase().trim().replace(/[\\/*?:"<>|\s]+/g, '_').replace(/^_+|_+$/g, '');
                     try {
                         const res = await fetchDecrypted(`Data/${activeCourse}/metadata/${subjClean}.json`);
                         if (res.ok) return await res.json();
@@ -1554,8 +1587,8 @@ if (document.getElementById('btn-confirm-join')) {
                 challengeData.questionIds.forEach(id => {
                     const meta = globalMetadataLocal.find(q => String(q.id || q.QuestionID) === String(id));
                     if (meta) {
-                        const s = String(meta.Subject || meta.subject).toLowerCase().trim().replace(/[\\/*?:"<>|\\s]+/g, '_').replace(/^_+|_+$/g, '');
-                        const c = String(meta.Chapter || meta.chapter).toLowerCase().trim().replace(/[\\/*?:"<>|\\s]+/g, '_').replace(/^_+|_+$/g, '');
+                        const s = String(meta.Subject || meta.subject).toLowerCase().trim().replace(/[\\/*?:"<>|\s]+/g, '_').replace(/^_+|_+$/g, '');
+                        const c = String(meta.Chapter || meta.chapter).toLowerCase().trim().replace(/[\\/*?:"<>|\s]+/g, '_').replace(/^_+|_+$/g, '');
                         chunksToLoad.add(`Data/${activeCourse}/subjects/${s}_${c}.json`);
                     }
                 });
@@ -1640,6 +1673,10 @@ if (btnQuickMock && mockModal) {
         btnStartMock.disabled = true;
 
         if (!window.sqlWorker) {
+            await initSearchEngine();
+        }
+
+        if (!window.sqlWorker) {
             btnStartMock.textContent = "Start Exam";
             btnStartMock.disabled = false;
             return alert("Database is still booting. Please try again in a few seconds.");
@@ -1650,7 +1687,7 @@ if (btnQuickMock && mockModal) {
             const results = await window.sqlWorker.db.query(sqlQuery);
             const allMistakes = [...new Set([...globalPracticeMistakes, ...globalExamMistakes])];
 
-            let metaPool = results.map(r => ({ id: r.id, QuestionID: r.id, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false })).filter(q => !attemptedQuestions.includes(q.id) && !allMistakes.includes(q.id));
+            let metaPool = results.map(r => ({ id: String(r.id), QuestionID: String(r.id), Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false })).filter(q => !attemptedQuestions.includes(q.id) && !allMistakes.includes(q.id));
 
             const limit = getQuestionLimit();
             const subCounts = {};
@@ -1661,7 +1698,7 @@ if (btnQuickMock && mockModal) {
             });
 
             if (metaPool.length < count) {
-                metaPool = results.map(r => ({ id: r.id, QuestionID: r.id, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false }));
+                metaPool = results.map(r => ({ id: String(r.id), QuestionID: String(r.id), Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false }));
                 const fbCounts = {};
                 metaPool = metaPool.filter(q => {
                     const s = q.Subject || 'Uncategorized';
@@ -1696,7 +1733,6 @@ if (startExamBtn) {
         startExamBtn.textContent = 'Loading...';
         startExamBtn.disabled = true;
 
-        // fetchRequiredChunks and getQuestionCount are declared in Part 1
         let sourcePool = currentView === 'book' ? (activeCustomPool || allQuestions) : await fetchRequiredChunks(currentView, paths);
         let pool = sourcePool.filter(q => { return paths.some(pathArr => getQuestionCount(currentView, pathArr, [q]) > 0); });
 
@@ -1738,7 +1774,7 @@ async function hydrateQuestions(metadataPool) {
     document.body.style.cursor = 'wait';
     const chunksToLoad = new Set();
     needsHydration.forEach(q => {
-        const s = sanitizeFilename(q.Subject || q.subject || 'Uncategorized'); // sanitizeFilename in Part 1
+        const s = sanitizeFilename(q.Subject || q.subject || 'Uncategorized');
         const c = sanitizeFilename(q.Chapter || q.chapter || 'General');
         chunksToLoad.add(`Data/${activeCourse}/subjects/${s}_${c}.json`);
     });
@@ -1786,10 +1822,10 @@ function startInstantPractice(encodedPath) {
     (async () => {
         let sourcePool = activeCustomPool;
         if (currentView !== 'book') {
-            const chunks = await fetchRequiredChunks(currentView, [pathArr]); // fetchRequiredChunks in Part 1
+            const chunks = await fetchRequiredChunks(currentView, [pathArr]);
             sourcePool = chunks.length > 0 ? chunks : globalMetadata;
         }
-        let finalPool = sourcePool.filter(q => getQuestionCount(currentView, pathArr, [q]) > 0); // getQuestionCount in Part 1
+        let finalPool = sourcePool.filter(q => getQuestionCount(currentView, pathArr, [q]) > 0);
         if (finalPool.length === 0) return alert("No unattempted questions left in this topic!");
 
         const qCountInputEl = document.getElementById('exam-q-count');
@@ -2093,8 +2129,8 @@ if (btnAnalytics) {
                 const tableWrap = document.createElement('div'); tableWrap.style.fontSize = '0.85rem'; tableWrap.style.maxHeight = '180px'; tableWrap.style.overflowY = 'auto';
                 const table = document.createElement('table'); table.style.width = '100%'; table.style.textAlign = 'left'; table.style.borderCollapse = 'collapse'; table.style.tableLayout = 'fixed';
                 const thead = document.createElement('thead');
-const trHead = document.createElement('tr'); 
-                const thArr = [ {txt:'Date', w:'25%'}, {txt:'Exam Name', w:'40%'}, {txt:'Score', w:'15%'}, {txt:'Time', w:'20%'} ];
+                const trHead = document.createElement('tr');
+                const thArr = [{ txt: 'Date', w: '25%' }, { txt: 'Exam Name', w: '40%' }, { txt: 'Score', w: '15%' }, { txt: 'Time', w: '20%' }];
                 thArr.forEach(h => {
                     const th = document.createElement('th'); th.style.padding = '10px 0'; th.style.width = h.w; th.textContent = h.txt; trHead.appendChild(th);
                 });
@@ -2104,8 +2140,8 @@ const trHead = document.createElement('tr');
                     const totalSecs = ex.timeSpent || 0; const totalQs = ex.totalQuestions || 1; const avgSecs = Math.round(totalSecs / totalQs);
                     const avgMins = Math.floor(avgSecs / 60); const remainSecs = (avgSecs % 60).toString().padStart(2, '0');
                     const timeString = totalSecs > 0 ? `${avgMins}m ${remainSecs}s` : "N/A";
-                    
-                    const tr = document.createElement('tr'); 
+
+                    const tr = document.createElement('tr');
                     const tdDate = document.createElement('td'); tdDate.style.padding = '10px 0'; tdDate.style.color = 'var(--text-muted)'; tdDate.style.whiteSpace = 'nowrap'; tdDate.style.overflow = 'hidden'; tdDate.style.textOverflow = 'ellipsis'; tdDate.textContent = new Date(ex.date).toLocaleDateString();
                     const tdName = document.createElement('td'); tdName.style.color = 'var(--text-main)'; tdName.style.whiteSpace = 'nowrap'; tdName.style.overflow = 'hidden'; tdName.style.textOverflow = 'ellipsis'; tdName.textContent = ex.examName;
                     const tdScore = document.createElement('td'); tdScore.style.color = ex.percentage >= 75 ? 'var(--success)' : 'var(--error)'; tdScore.style.fontWeight = 'bold'; tdScore.textContent = `${ex.percentage}%`;
@@ -2130,7 +2166,7 @@ const trHead = document.createElement('tr');
                 const labels = recentExams.map(ex => new Date(ex.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
                 const scores = recentExams.map(ex => ex.percentage);
 
-const rootStyles = getComputedStyle(document.documentElement);
+                const rootStyles = getComputedStyle(document.documentElement);
                 const gridColor = rootStyles.getPropertyValue('--surface-border').trim() || 'rgba(128, 128, 128, 0.2)';
                 const tickColor = rootStyles.getPropertyValue('--text-muted').trim() || '#8892B0';
 
@@ -2142,7 +2178,7 @@ const rootStyles = getComputedStyle(document.documentElement);
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
-                        scales: { 
+                        scales: {
                             y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
                             x: { grid: { color: gridColor }, ticks: { color: tickColor } }
                         },
@@ -2216,7 +2252,7 @@ function generateRevisionQuiz(topicIdsArray, intervalDay) {
         document.body.style.cursor = 'wait';
 
         try {
-for (let topicId of topicIdsArray) {
+            for (let topicId of topicIdsArray) {
                 let subject, chapter, topic, subtopic = '', subsubtopic = '', sourceName;
                 const parts = topicId.split('::');
                 if (parts.length >= 6) {
@@ -2242,7 +2278,7 @@ for (let topicId of topicIdsArray) {
                     }
                 }
 
-const searchSource = isBookRevision ? loadedBooksCache[sourceName] : globalMetadata;
+                const searchSource = isBookRevision ? loadedBooksCache[sourceName] : globalMetadata;
                 const topicPool = searchSource.filter(q => {
                     const qSubject = (q.Subject || q.subject || '').trim().toLowerCase();
                     const qChapter = (q.Chapter || q.chapter || '').trim().toLowerCase();
@@ -2406,7 +2442,7 @@ function showMilestonePopup(trophy) {
 
             if (!allBooksOwned) {
                 const opt2 = document.createElement('div'); opt2.id = 'book-container-div'; opt2.style.background = 'rgba(0, 0, 0, 0.2)'; opt2.style.border = '1px solid rgba(255, 255, 255, 0.2)'; opt2.style.padding = '12px'; opt2.style.borderRadius = '8px'; opt2.style.transition = '0.3s';
-                if (isLifetime) { } else { opt2.style.opacity = '0.6'; }
+                if (!isLifetime) opt2.style.opacity = '0.6';
 
                 const lbl = document.createElement('label'); lbl.style.display = 'flex'; lbl.style.alignItems = 'center'; lbl.style.gap = '8px'; lbl.style.cursor = 'pointer'; lbl.style.fontWeight = 'bold'; lbl.style.color = '#f8fafc'; lbl.style.marginBottom = '8px';
                 const radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'rewardChoice'; radio.value = 'book'; radio.style.transform = 'scale(1.2)';
@@ -2634,7 +2670,6 @@ let pendingResetMsg = "";
 if (btnReset) {
     btnReset.onclick = (e) => {
         if (e) e.preventDefault();
-        // toggleSidebar is in Part 1
         if (window.toggleSidebar) window.toggleSidebar(false);
 
         if (optionsContainer) optionsContainer.style.display = 'flex';
@@ -2729,13 +2764,11 @@ window.initMentorFeatures = initMentorFeatures;
 
 function initMentorFeatures() {
     const assignBtn = document.getElementById('assign-exam-btn');
-    if (!assignBtn) return; // Wait for DOM if missing, but it is statically in HTML now.
+    if (!assignBtn) return;
 
     if (currentUserRole === 'MENTOR' || currentUserRole === 'ADMIN' || currentUserRole === 'MANAGEMENT') {
-        // Show the pre-existing button from HTML
         assignBtn.style.display = 'inline-flex';
 
-        // Strip old listeners to prevent multi-firing if function called twice
         const clonedBtn = assignBtn.cloneNode(true);
         assignBtn.parentNode.replaceChild(clonedBtn, assignBtn);
 
@@ -2762,7 +2795,7 @@ function initMentorFeatures() {
                 const userSnap = await getDocs(usersRef);
 
                 let studentsList = [];
-userSnap.forEach(docSnap => {
+                userSnap.forEach(docSnap => {
                     const data = docSnap.data();
                     const role = (data.role || 'STUDENT').toUpperCase();
                     if (role !== 'ADMIN' && role !== 'MENTOR' && role !== 'MANAGEMENT' && role !== 'BANNED') {
@@ -2792,8 +2825,7 @@ userSnap.forEach(docSnap => {
                             const msg = document.createElement('div'); msg.style.textAlign = 'center'; msg.style.color = '#94a3b8'; msg.style.padding = '20px'; msg.textContent = 'No students found.';
                             listCont.appendChild(msg);
                         } else {
-                            // FIXED LAYOUT GENERATION logic to match the new image
-studentsList.sort((a, b) => a.name.localeCompare(b.name)).forEach(student => {
+                            studentsList.sort((a, b) => a.name.localeCompare(b.name)).forEach(student => {
                                 const lbl = document.createElement('label');
                                 lbl.className = 'student-item list-item';
                                 lbl.style.flexDirection = 'row';
@@ -2818,7 +2850,7 @@ studentsList.sort((a, b) => a.name.localeCompare(b.name)).forEach(student => {
                                 nSpan.style.color = 'var(--text-main)';
                                 nSpan.textContent = student.name;
 
-const cSpan = document.createElement('span');
+                                const cSpan = document.createElement('span');
                                 cSpan.className = 'student-course';
                                 cSpan.style.fontSize = '0.75rem';
                                 cSpan.style.fontWeight = '700';
@@ -2897,7 +2929,6 @@ const cSpan = document.createElement('span');
             }
         });
     } else {
-        // If not mentor/admin, ensure button stays hidden
         assignBtn.style.display = 'none';
     }
 }
@@ -3014,7 +3045,7 @@ async function hydrateUserState(dbData) {
     const now = Date.now();
     const dueTopics = [];
 
-Object.keys(revisions).forEach(topicId => {
+    Object.keys(revisions).forEach(topicId => {
         if (revisions[topicId].dueDate <= now && revisions[topicId].status !== 'missed') {
             let subj = "", chap = "", top = "";
             const parts = topicId.split('::');
@@ -3046,7 +3077,6 @@ Object.keys(revisions).forEach(topicId => {
     if (dueTopics.length > 0 && revisionContainer) {
         const revisionCard = document.createElement('div');
         revisionCard.className = 'glass-panel feature-card card-pointer rev-bento-card';
-        // Removed hardcoded light-mode-breaking backgrounds, relying on CSS vars and strict borders
         revisionCard.style.width = '100%'; revisionCard.style.marginBottom = '20px'; revisionCard.style.flexDirection = 'row'; revisionCard.style.justifyContent = 'space-between'; revisionCard.style.alignItems = 'center'; revisionCard.style.padding = '1.5rem 2rem'; revisionCard.style.borderLeft = '4px solid var(--warning)';
 
         const infoDiv = document.createElement('div');
@@ -3180,7 +3210,7 @@ Object.keys(revisions).forEach(topicId => {
                 document.body.style.cursor = 'wait';
                 const targetUrls = new Set();
                 globalMetadata.forEach(q => {
-            const topicName = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || q.Subtopic || q.subtopic || q.Topic || q.topic || q.Chapter || q.chapter || q.Subject || q.subject || "Core Material";
+                    const qId = getQID(q);
                     if (!q.isBookQuestion && globalBookmarks.includes(qId)) targetUrls.add(`Data/${activeCourse}/subjects/${sanitizeFilename(q.Subject || q.subject)}_${sanitizeFilename(q.Chapter || q.chapter)}.json`);
                 });
 
@@ -3211,18 +3241,18 @@ Object.keys(revisions).forEach(topicId => {
 
             if (bPool.length === 0 && isBook) return alert("Book bookmarks exist, but you must open the specific book first to load its questions into memory.");
 
-let folderTree = {};
+            let folderTree = {};
             bPool.forEach(q => {
                 let qId = getQID(q);
-                let f = "\u200B" + (globalBookmarkFolders[qId] || "For Revision"); 
-                let s = q.Subject || q.subject || 'Uncategorized'; 
-                let c = q.Chapter || q.chapter || 'General'; 
+                let f = "\u200B" + (globalBookmarkFolders[qId] || "For Revision");
+                let s = q.Subject || q.subject || 'Uncategorized';
+                let c = q.Chapter || q.chapter || 'General';
                 let t = q.Topic || q.topic || 'General';
                 let st = q.Subtopic || q.subtopic || '';
                 let sst = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || '';
 
-                if (!folderTree[f]) folderTree[f] = {}; 
-                if (!folderTree[f][s]) folderTree[f][s] = {}; 
+                if (!folderTree[f]) folderTree[f] = {};
+                if (!folderTree[f][s]) folderTree[f][s] = {};
                 if (!folderTree[f][s][c]) folderTree[f][s][c] = {};
 
                 if (sst) {
@@ -3349,7 +3379,7 @@ onAuthStateChanged(auth, async (user) => {
             } else { await hydrateUserState({ role: 'STUDENT' }); }
         } catch (error) { }
     } else {
-if (localStorage.getItem('edeetos_guest_mode') === 'true') {
+        if (localStorage.getItem('edeetos_guest_mode') === 'true') {
             isPremiumUser = false;
             await loadDataAndBuildTree();
             const lockUI = () => alert("Please register an account to access this feature.");
@@ -3366,7 +3396,6 @@ if (localStorage.getItem('edeetos_guest_mode') === 'true') {
 // ==========================================
 // 17. BOTTOM SHEET MODAL FIX
 // ==========================================
-// Locks background scroll on mobile/desktop when immersive modals open
 const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
         if (mutation.target.classList.contains('popup-overlay')) {
