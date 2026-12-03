@@ -433,9 +433,11 @@ function formatJSONQuestion(q) {
         hasBeenSkipped: q.hasBeenSkipped || false,
         sequenceNumber: q.sequenceNumber || 1, 
         userSelectedAnswer: q.userSelectedAnswer || null,
-        Subject: q.Subject || q.subject || "",
+Subject: q.Subject || q.subject || "",
         Chapter: q.Chapter || q.chapter || "",
         Topic: q.Topic || q.topic || "",
+        Subtopic: q.Subtopic || q.subtopic || "",
+        SubSubtopic: q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || "",
         isBookQuestion: q.isBookQuestion || false,
         bookName: q.bookName || "",
         Year: q.Year || q.year || "",
@@ -576,10 +578,10 @@ function loadQuestion(index) {
         wrongAttempts = currentQuestionData.wrongAttemptsCount || 0;
         hasAnsweredCorrectly = alreadySolvedInSession;
         
-        if (aiHintBtn) {
+if (aiHintBtn) {
             aiHintBtn.classList.add('hidden'); 
             aiHintBtn.classList.remove('pop-in');
-            aiHintBtn.innerHTML = `<i class="far fa-lightbulb"></i> Hint`; 
+            aiHintBtn.innerHTML = `<i class="far fa-lightbulb accent-text"></i> <span class="hide-mobile">Hint</span>`; 
         }
         
         if (explanationBtn) {
@@ -641,15 +643,23 @@ function loadQuestion(index) {
                 skippedWarningEl.classList.add('hidden');
                 skipBtn.classList.remove('hidden'); 
             }
-            document.getElementById('next-btn').innerHTML = (currentIndex === quizQueue.length - 1) ? "Submit Exam" : 'Next Question <i class="fas fa-arrow-right"></i>';
+document.getElementById('next-btn').innerHTML = (currentIndex === quizQueue.length - 1) ? "Submit Exam" : '<span class="hide-mobile">Next Question</span> <i class="fas fa-arrow-right"></i>';
         } else {
             skippedWarningEl.classList.add('hidden');
             skipBtn.classList.remove('hidden');
         }
 
-        const examYearInfo = document.getElementById('exam-year-info');
+const examYearInfo = document.getElementById('exam-year-info');
         if (examYearInfo) {
             examYearInfo.innerHTML = ''; 
+
+const hierarchyParts = [
+                currentQuestionData.Subject || currentQuestionData.subject,
+                currentQuestionData.Chapter || currentQuestionData.chapter,
+                currentQuestionData.Topic || currentQuestionData.topic,
+                currentQuestionData.Subtopic || currentQuestionData.subtopic,
+                currentQuestionData['Sub-subtopic'] || currentQuestionData.SubSubtopic || currentQuestionData.subsubtopic
+            ].map(v => String(v || '').trim()).filter(Boolean);
             
             let yearData = currentQuestionData.Year || currentQuestionData.year;
             let yearList = Array.isArray(yearData) ? yearData : (typeof yearData === 'string' && yearData.trim() !== '' ? yearData.split(',') : []);
@@ -660,8 +670,33 @@ function loadQuestion(index) {
             let specData = currentQuestionData.Specialty || currentQuestionData.specialty;
             let specList = Array.isArray(specData) ? specData : (specData && typeof specData === 'string' ? specData.split(',') : (specData ? [specData] : []));
 
-if ((yearList.length > 0 || examList.length > 0 || specList.length > 0) && !isExamMode) {
+            if ((hierarchyParts.length > 0 || yearList.length > 0 || examList.length > 0 || specList.length > 0) && !isExamMode) {
                 examYearInfo.classList.remove('hidden');
+
+// 0. Subject › Chapter › Topic Breadcrumb Row
+                const cleanHierarchy = hierarchyParts.filter(p => p.toLowerCase() !== 'unknown topic');
+                if (cleanHierarchy.length > 0) {
+                    const hierarchyRow = document.createElement('div');
+                    hierarchyRow.className = 'meta-row';
+                    hierarchyRow.style.gap = '4px';
+
+                    cleanHierarchy.forEach((part, idx) => {
+                        const pill = document.createElement('span');
+                        pill.className = 'meta-pill-sub';
+                        pill.style.whiteSpace = 'normal';
+                        pill.textContent = part;
+                        hierarchyRow.appendChild(pill);
+
+                        if (idx < cleanHierarchy.length - 1) {
+                            const arrow = document.createElement('span');
+                            arrow.textContent = '›';
+                            arrow.style.cssText = 'color: var(--primary-ui); font-weight: 900; font-size: 0.9rem; line-height: 1;';
+                            hierarchyRow.appendChild(arrow);
+                        }
+                    });
+
+                    examYearInfo.appendChild(hierarchyRow);
+                }
 
                 // 1. Year Row
                 const cleanYears = yearList.map(yr => yr.trim()).filter(Boolean);
@@ -773,9 +808,10 @@ if (isExamMode && currentQuestionData.userSelectedAnswer === opt.text) {
         const qMins = Math.floor(qSpent / 60).toString().padStart(2, '0');
         const qSecs = (qSpent % 60).toString().padStart(2, '0');
         if (qTimerDisplay) qTimerDisplay.textContent = `${qMins}:${qSecs}`;
-        if (currentQCircle) {
+if (currentQCircle) {
             const qDash = Math.min(100, (qSpent / 72) * 100);
             currentQCircle.setAttribute('stroke-dasharray', `${qDash}, 100`);
+            currentQCircle.closest('.circular-timer')?.style.setProperty('--fill-pct', `${qDash}%`);
         }
 
         if (!isExamMode && !hasAnsweredCorrectly && qSpent >= 15 && aiHintBtn) {
@@ -1010,9 +1046,11 @@ if (isExamMode && currentQuestionData.userSelectedAnswer === opt.text) {
 
                 document.getElementById('edit-q-id').value = currentQuestionData.originalNumber || currentQuestionData.id || currentQuestionData.QuestionID || "";
                 quillQuestion.root.innerHTML = currentQuestionData.text || currentQuestionData.question || "";
-                document.getElementById('edit-q-subject').value = currentQuestionData.Subject || currentQuestionData.subject || "";
+document.getElementById('edit-q-subject').value = currentQuestionData.Subject || currentQuestionData.subject || "";
                 document.getElementById('edit-q-chapter').value = currentQuestionData.Chapter || currentQuestionData.chapter || "";
                 document.getElementById('edit-q-topic').value = currentQuestionData.Topic || currentQuestionData.topic || "";
+                document.getElementById('edit-q-subtopic').value = currentQuestionData.Subtopic || currentQuestionData.subtopic || "";
+                document.getElementById('edit-q-subsubtopic').value = currentQuestionData['Sub-subtopic'] || currentQuestionData.SubSubtopic || currentQuestionData.subsubtopic || "";
                 document.getElementById('edit-q-diff').value = (currentQuestionData.Difficulty || currentQuestionData.difficulty || "medium").toLowerCase();
                 
                 const yearVal = currentQuestionData.Year || currentQuestionData.year || "";
@@ -1115,9 +1153,11 @@ if (isExamMode && currentQuestionData.userSelectedAnswer === opt.text) {
                     "Year": document.getElementById('edit-q-year').value.trim(),
                     "Specialty": document.getElementById('edit-q-specialty') ? document.getElementById('edit-q-specialty').value.trim() : specFallback,
                     "Exam": document.getElementById('edit-q-exam').value.trim(),
-                    "Subject": document.getElementById('edit-q-subject').value.trim(),
+"Subject": document.getElementById('edit-q-subject').value.trim(),
                     "Chapter": document.getElementById('edit-q-chapter').value.trim(),
                     "Topic": document.getElementById('edit-q-topic').value.trim(),
+                    "Subtopic": document.getElementById('edit-q-subtopic').value.trim(),
+                    "Sub-subtopic": document.getElementById('edit-q-subsubtopic').value.trim(),
                     "Question": questionHTML,
                     "OptionA": document.getElementById('edit-opt-0')?.value.trim() || "",
                     "OptionB": document.getElementById('edit-opt-1')?.value.trim() || "",
@@ -1148,9 +1188,12 @@ if (isExamMode && currentQuestionData.userSelectedAnswer === opt.text) {
                 currentQuestionData.text = updatedRow["Question"];
                 currentQuestionData.explanation = updatedRow["Explanation"];
                 currentQuestionData.hint = updatedRow["Hint"];
-                currentQuestionData.Subject = updatedRow["Subject"];
+currentQuestionData.Subject = updatedRow["Subject"];
                 currentQuestionData.Chapter = updatedRow["Chapter"];
                 currentQuestionData.Topic = updatedRow["Topic"];
+                currentQuestionData.Subtopic = updatedRow["Subtopic"];
+                currentQuestionData.SubSubtopic = updatedRow["Sub-subtopic"];
+                currentQuestionData['Sub-subtopic'] = updatedRow["Sub-subtopic"];
                 currentQuestionData.Specialty = updatedRow["Specialty"] ? updatedRow["Specialty"].split(',').map(s => s.trim()) : [];
 				currentQuestionData.Difficulty = updatedRow["Difficulty"];
                 currentQuestionData.Year = updatedRow["Year"] ? updatedRow["Year"].split(',').map(y => y.trim()) : [];
@@ -2105,11 +2148,14 @@ function startTimer() {
     timerInterval = setInterval(() => {
         if (isPaused) return; 
 
-        if (isExamMode) {
+if (isExamMode) {
             sessionSeconds--; 
             const totalExamSecs = quizConfig.timer * 60;
             const dash = Math.max(0, (sessionSeconds / totalExamSecs) * 100);
-            document.querySelectorAll('.total-q-circle').forEach(c => c.setAttribute('stroke-dasharray', `${dash}, 100`));
+            document.querySelectorAll('.total-q-circle').forEach(c => {
+                c.setAttribute('stroke-dasharray', `${dash}, 100`);
+                c.closest('.circular-timer')?.style.setProperty('--fill-pct', `${dash}%`);
+            });
 
             if (sessionSeconds <= 0) {
                 clearInterval(timerInterval);
@@ -2120,7 +2166,10 @@ function startTimer() {
         } else { 
             sessionSeconds++; 
             const dash = Math.min(100, (sessionSeconds / allowedSeconds) * 100);
-            document.querySelectorAll('.total-q-circle').forEach(c => c.setAttribute('stroke-dasharray', `${dash}, 100`));
+            document.querySelectorAll('.total-q-circle').forEach(c => {
+                c.setAttribute('stroke-dasharray', `${dash}, 100`);
+                c.closest('.circular-timer')?.style.setProperty('--fill-pct', `${dash}%`);
+            });
         }
 
         const sMins = Math.floor(sessionSeconds / 60).toString().padStart(2, '0');
@@ -2144,7 +2193,10 @@ function startTimer() {
             if (examQTimer) examQTimer.textContent = formattedQ;
 
             const qDash = Math.min(100, (currentQuestionData.timeSpent / 72) * 100);
-            document.querySelectorAll('.current-q-circle').forEach(c => c.setAttribute('stroke-dasharray', `${qDash}, 100`));
+            document.querySelectorAll('.current-q-circle').forEach(c => {
+                c.setAttribute('stroke-dasharray', `${qDash}, 100`);
+                c.closest('.circular-timer')?.style.setProperty('--fill-pct', `${qDash}%`);
+            });
 
             if (!isExamMode && !hasAnsweredCorrectly && currentQuestionData.timeSpent === 15) {
                 if (aiHintBtn) {
@@ -2249,8 +2301,8 @@ if (aiHintBtn) {
     aiHintBtn.onclick = () => {
         if (!currentQuestionData) return;
         
-        const originalText = aiHintBtn.innerHTML;
-        aiHintBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Loading...`;
+const originalText = aiHintBtn.innerHTML;
+        aiHintBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span class="hide-mobile">Loading...</span>`;
         aiHintBtn.disabled = true;
 
         setTimeout(() => {
@@ -2497,7 +2549,7 @@ if (btnConfirmExit) {
         customExitModal.classList.remove('show');
         setTimeout(() => customExitModal.classList.add('hidden'), 300);
         
-        globalExitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+globalExitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span class="hide-mobile">Saving...</span>';
         globalExitBtn.disabled = true;
 
         try {
@@ -2551,15 +2603,19 @@ async function updateSpacedRepetition() {
         quizQueue.forEach(question => {
             if (!question) return;
             if (!question.userSelectedAnswer && !question.sessionState) return;
-            const subject = question.Subject || question.subject || "Unknown Subject";
+const subject = question.Subject || question.subject || "Unknown Subject";
             const chapter = question.Chapter || question.chapter || "Unknown Chapter";
             const topic = question.Topic || question.topic || "Unknown Topic";
+            const subtopic = question.Subtopic || question.subtopic || "";
+            const subsubtopic = question['Sub-subtopic'] || question.SubSubtopic || question.subsubtopic || "";
 
             const sourceName = question.isBookQuestion
                     ? (question.bookName || question.Subject || 'Reference Book')
                     : activeCourse;
 
-            const topicId = `${subject}::${chapter}::${topic}::${sourceName}`.replace(/[.#$/[\]]/g, '');
+            const topicId = (subtopic || subsubtopic)
+                ? `${subject}::${chapter}::${topic}::${subtopic}::${subsubtopic}::${sourceName}`.replace(/[.#$/[\]]/g, '')
+                : `${subject}::${chapter}::${topic}::${sourceName}`.replace(/[.#$/[\]]/g, '');
 
             let isCorrect = false;
             if (question.options && Array.isArray(question.options)) {
@@ -2569,8 +2625,8 @@ async function updateSpacedRepetition() {
 
             if (!revisionsData[topicId]) {
                 const existing = currentRevisions[topicId] || {};
-                revisionsData[topicId] = {
-                    subject, chapter, topic, 
+revisionsData[topicId] = {
+                    subject, chapter, topic, subtopic, subsubtopic,
                     sourceType: question.isBookQuestion ? 'book' : 'course',
                     sourceName: sourceName,
                     solvedQuestionsCount: existing.solvedQuestionsCount || 0,

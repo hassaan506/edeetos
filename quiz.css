@@ -63,6 +63,9 @@ html, body {
 
 /* 2. STRICT THEME UTILITIES */
 .hidden { display: none !important; }
+@media (max-width: 650px) {
+    .hide-mobile { display: none !important; }
+}
 .primary-text { color: var(--primary-ui) !important; }
 .accent-text { color: var(--accent) !important; }
 .clinical-red-text { color: var(--clinical-red) !important; }
@@ -182,6 +185,7 @@ html, body {
     background: var(--surface-color); color: var(--clinical-red); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: var(--radius);
     font-weight: 800; font-family: var(--font-secondary); font-size: 0.8rem; cursor: pointer; transition: transform 0.1s, border-color 0.1s;
     box-shadow: 0 1px 2px rgba(0,0,0,0.05); text-transform: uppercase; border-bottom-width: 3px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .exit-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
 .exit-btn:hover { border-color: var(--clinical-red); }
@@ -190,6 +194,7 @@ html, body {
     background: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 5px 10px; border-radius: var(--radius);
     font-weight: 800; font-family: var(--font-secondary); font-size: 0.78rem; cursor: pointer; transition: transform 0.1s, border-color 0.1s;
     box-shadow: 0 1px 2px rgba(0,0,0,0.05); text-transform: uppercase; border-bottom-width: 3px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .pill-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
 .pill-btn:hover { border-color: var(--primary-ui); }
@@ -685,16 +690,21 @@ body.mode-exam .exam-only { display: flex !important; }
         height: 100dvh;
         max-height: 100dvh;
         padding: 6px;
-        gap: 6px;
+        gap: 5px;
     }
 
     .top-nav-bar {
         padding: 5px 8px;
-        gap: 4px;
+        gap: 6px;
     }
+    
+    .top-tools {
+        gap: 6px;
+    }
+
     .pill-btn, .exit-btn {
-        padding: 4px 8px;
-        font-size: 0.7rem;
+        padding: 6px 10px;
+        font-size: 0.78rem;
         border-bottom-width: 2px;
     }
 
@@ -703,43 +713,120 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-direction: column;
         flex: 1;
         min-height: 0;
-        gap: 6px;
+        gap: 5px;
         overflow: hidden;
     }
 
     .main-column, .sidebar-column { display: contents; }
 
+    /* FILLABLE INLINE DIGITAL TIMER PILLS */
     .timer-panel {
         order: 1;
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
         padding: 4px 8px;
-        gap: 10px;
+        gap: 8px;
         flex-shrink: 0;
     }
-    .circular-timer { width: 58px; height: 58px; }
-    .timer-ring-inner span { font-size: 0.42rem; letter-spacing: -0.2px; }
-    .timer-ring-inner strong { font-size: 0.72rem; }
+    .circular-timer {
+        position: relative;
+        overflow: hidden;
+        width: auto;
+        height: auto;
+        flex: 1;
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        --fill-pct: 0%;
+    }
+    .circular-timer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--fill-pct);
+        transition: width 0.5s ease;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .circular-timer:first-child {
+        border-left: 3px solid #3B82F6;
+    }
+    .circular-timer:first-child::before {
+        background: color-mix(in srgb, #3B82F6 22%, transparent);
+    }
+    .circular-timer:last-child {
+        border-left: 3px solid var(--success);
+    }
+    .circular-timer:last-child::before {
+        background: color-mix(in srgb, var(--success) 22%, transparent);
+    }
+    .circular-chart { display: none; }
+    .timer-ring-inner {
+        position: relative;
+        z-index: 1;
+        top: auto;
+        left: auto;
+        transform: none;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .timer-ring-inner span {
+        font-size: 0.62rem;
+        margin-bottom: 0;
+        opacity: 0.85;
+    }
+    .timer-ring-inner span::after { content: ":"; }
+    .timer-ring-inner strong { font-size: 0.78rem; }
 
+    /* Clean Wrapped Metadata + Compact Tool Row */
     .meta-utility-panel {
         order: 2;
-        padding: 5px 8px;
-        gap: 5px;
+        padding: 6px 8px;
+        gap: 6px;
         flex-shrink: 0;
+    }
+    .metadata-tags {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+    }
+    .meta-row {
+        display: contents;
     }
     .meta-pill-purple, .meta-pill-year, .meta-pill-sub {
         padding: 2px 6px;
-        font-size: 0.62rem;
+        font-size: 0.58rem;
+        line-height: 1.2;
+        white-space: normal;
+        max-width: 100%;
     }
-    .utility-panel { gap: 6px; }
+    .utility-panel {
+        gap: 6px;
+        padding-top: 2px;
+        border-top: 1px dashed var(--border-color);
+    }
     .square-tool {
         width: 28px;
         height: 28px;
-        font-size: 0.74rem;
+        font-size: 0.76rem;
         border-bottom-width: 2px;
     }
 
+    /* Maximized Question Card */
     .question-card {
         order: 3;
         flex: 1;
@@ -764,24 +851,26 @@ body.mode-exam .exam-only { display: flex !important; }
         gap: 8px;
     }
 
+    /* Bottom Action Controls */
     .bottom-actions {
         order: 4;
         gap: 5px;
         flex-shrink: 0;
     }
-    .action-row-top { gap: 5px; }
-    .action-row-top #prev-btn { flex: 0 0 40px; }
+    .action-row-top { gap: 6px; }
+    .action-row-top #prev-btn { flex: 0 0 44px; }
     .action-btn {
-        height: 34px;
-        font-size: 0.76rem;
+        height: 36px;
+        font-size: 0.85rem;
         border-bottom-width: 2px;
     }
     .next-btn {
         height: 38px;
-        font-size: 0.86rem;
+        font-size: 0.95rem;
         border-bottom-width: 2px;
     }
 
+    /* Horizontal Scroll Matrix + Restored Compact Legend */
     .matrix-panel {
         order: 5;
         flex: 0 0 auto;
@@ -801,14 +890,31 @@ body.mode-exam .exam-only { display: flex !important; }
     .grid-num {
         flex: 1 0 32px;
         width: auto;
-        height: 28px;
+        height: 26px;
         font-size: 0.7rem;
     }
-    .matrix-legend { display: none; }
+    .matrix-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 5px;
+        padding-top: 4px;
+        font-size: 0.56rem;
+    }
+    .dot {
+        width: 6px;
+        height: 6px;
+        margin-right: 3px;
+    }
 }
 
-@media (max-width: 480px) {
-    .top-nav-bar { padding: 4px 6px; }
-    .pill-btn, .exit-btn { padding: 3px 6px; font-size: 0.66rem; }
+@media (max-width: 650px) {
+    .top-nav-bar { padding: 5px 6px; }
+    .pill-btn, .exit-btn {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        min-width: 34px;
+    }
     .admin-grid { grid-template-columns: 1fr; }
 }

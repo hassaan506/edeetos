@@ -315,10 +315,22 @@ function buildSubTree(pool) {
         let s = q.Subject || q.subject || 'Uncategorized';
         let c = q.Chapter || q.chapter || 'General';
         let t = q.Topic || q.topic || 'General';
+        let st = q.Subtopic || q.subtopic || '';
+        let sst = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || '';
 
         if (!tree[s]) tree[s] = {};
         if (!tree[s][c]) tree[s][c] = {};
-        tree[s][c][t] = (tree[s][c][t] || 0) + 1;
+        if (sst) {
+            const subKey = st || 'General';
+            if (typeof tree[s][c][t] !== 'object') tree[s][c][t] = {};
+            if (typeof tree[s][c][t][subKey] !== 'object') tree[s][c][t][subKey] = {};
+            tree[s][c][t][subKey][sst] = (tree[s][c][t][subKey][sst] || 0) + 1;
+        } else if (st) {
+            if (typeof tree[s][c][t] !== 'object') tree[s][c][t] = {};
+            tree[s][c][t][st] = (tree[s][c][t][st] || 0) + 1;
+        } else {
+            tree[s][c][t] = (tree[s][c][t] || 0) + 1;
+        }
     });
     return tree;
 }
@@ -719,7 +731,14 @@ function renderSearchResults(matchedMeta, query) {
         matchedMeta.slice(0, 30).forEach(q => {
             const div = document.createElement('div');
             div.className = 'search-item';
-            const titleText = `${q.Subject || q.subject || 'Unknown'} > ${q.Chapter || q.chapter || ''}${q.Topic || q.topic ? '> ' + (q.Topic || q.topic) : ''}`;
+            const pathParts = [
+                q.Subject || q.subject || 'Unknown',
+                q.Chapter || q.chapter,
+                q.Topic || q.topic,
+                q.Subtopic || q.subtopic,
+                q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic
+            ].filter(Boolean);
+            const titleText = pathParts.join(' > ');
 
             const titleDiv = document.createElement('div');
             titleDiv.className = 'search-item-title';
@@ -1288,9 +1307,11 @@ function getQuestionCount(view, pathArr, customPool = null) {
             if (!passesDifficultyFilter(q)) return false;
             if (!isGlobalPopupActive && unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))) return false;
 
-            const qSubj = norm(q.Subject || q.subject);
+const qSubj = norm(q.Subject || q.subject);
             const qChap = norm(q.Chapter || q.chapter);
             const qTop = norm(q.Topic || q.topic);
+            const qSubTop = norm(q.Subtopic || q.subtopic);
+            const qSubSubTop = norm(q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic);
 
             if (isGlobalPopupActive) {
                 if (paths[0] === "Books") {
@@ -1298,12 +1319,16 @@ function getQuestionCount(view, pathArr, customPool = null) {
                     if (paths[1] && qSubj !== norm(paths[1])) return false;
                     if (paths[2] && qChap !== norm(paths[2])) return false;
                     if (paths[3] && qTop !== norm(paths[3])) return false;
+                    if (paths[4] && qSubTop !== norm(paths[4])) return false;
+                    if (paths[5] && qSubSubTop !== norm(paths[5])) return false;
                     return true;
                 } else {
                     if (q.isBookQuestion) return false;
                     if (paths[0] && qSubj !== norm(paths[0])) return false;
                     if (paths[1] && qChap !== norm(paths[1])) return false;
                     if (paths[2] && qTop !== norm(paths[2])) return false;
+                    if (paths[3] && qSubTop !== norm(paths[3])) return false;
+                    if (paths[4] && qSubSubTop !== norm(paths[4])) return false;
                     return true;
                 }
             }
@@ -1313,11 +1338,15 @@ function getQuestionCount(view, pathArr, customPool = null) {
                 if (paths[0] && qSubj !== norm(paths[0])) return false;
                 if (paths[1] && qChap !== norm(paths[1])) return false;
                 if (paths[2] && qTop !== norm(paths[2])) return false;
+                if (paths[3] && qSubTop !== norm(paths[3])) return false;
+                if (paths[4] && qSubSubTop !== norm(paths[4])) return false;
             } else if (view === 'system') {
                 if (q.isBookQuestion) return false;
                 if (paths[0] && qChap !== norm(paths[0])) return false;
                 if (paths[1] && qSubj !== norm(paths[1])) return false;
                 if (paths[2] && qTop !== norm(paths[2])) return false;
+                if (paths[3] && qSubTop !== norm(paths[3])) return false;
+                if (paths[4] && qSubSubTop !== norm(paths[4])) return false;
             } else if (view === 'exam') {
                 const toArray = (val) => Array.isArray(val) ? val.map(v => String(v).trim()) : (typeof val === 'string' ? val.split(',').map(v => v.trim()) : (val ? [String(val).trim()] : []));
                 let qYears = toArray(q.year || q.Year);
@@ -2187,11 +2216,16 @@ function generateRevisionQuiz(topicIdsArray, intervalDay) {
         document.body.style.cursor = 'wait';
 
         try {
-            for (let topicId of topicIdsArray) {
-                let subject, chapter, topic, sourceName;
+for (let topicId of topicIdsArray) {
+                let subject, chapter, topic, subtopic = '', subsubtopic = '', sourceName;
                 const parts = topicId.split('::');
-                if (parts.length >= 4) { subject = parts[0]; chapter = parts[1]; topic = parts[2]; sourceName = parts[3]; }
-                else { const oldParts = topicId.split('_'); sourceName = oldParts.pop(); topic = oldParts.pop() || ''; chapter = oldParts.pop() || ''; subject = oldParts.join('_') || ''; }
+                if (parts.length >= 6) {
+                    subject = parts[0]; chapter = parts[1]; topic = parts[2]; subtopic = parts[3]; subsubtopic = parts[4]; sourceName = parts[5];
+                } else if (parts.length >= 4) {
+                    subject = parts[0]; chapter = parts[1]; topic = parts[2]; sourceName = parts[3];
+                } else {
+                    const oldParts = topicId.split('_'); sourceName = oldParts.pop(); topic = oldParts.pop() || ''; chapter = oldParts.pop() || ''; subject = oldParts.join('_') || '';
+                }
                 const isBookRevision = (sourceName !== currentActiveCourse);
 
                 if (isBookRevision) {
@@ -2208,10 +2242,19 @@ function generateRevisionQuiz(topicIdsArray, intervalDay) {
                     }
                 }
 
-                const searchSource = isBookRevision ? loadedBooksCache[sourceName] : globalMetadata;
+const searchSource = isBookRevision ? loadedBooksCache[sourceName] : globalMetadata;
                 const topicPool = searchSource.filter(q => {
-                    const qSubject = q.Subject || q.subject || ''; const qChapter = q.Chapter || q.chapter || ''; const qTopic = q.Topic || q.topic || ''; const qIsBook = q.isBookQuestion || false;
-                    return (qSubject.trim().toLowerCase() === subject.trim().toLowerCase() && qChapter.trim().toLowerCase() === chapter.trim().toLowerCase() && qTopic.trim().toLowerCase() === topic.trim().toLowerCase() && (isBookRevision ? qIsBook : !qIsBook));
+                    const qSubject = (q.Subject || q.subject || '').trim().toLowerCase();
+                    const qChapter = (q.Chapter || q.chapter || '').trim().toLowerCase();
+                    const qTopic = (q.Topic || q.topic || '').trim().toLowerCase();
+                    const qSubtopic = (q.Subtopic || q.subtopic || '').trim().toLowerCase();
+                    const qSubSubtopic = (q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || '').trim().toLowerCase();
+                    const qIsBook = q.isBookQuestion || false;
+
+                    if (subtopic && qSubtopic !== subtopic.trim().toLowerCase()) return false;
+                    if (subsubtopic && qSubSubtopic !== subsubtopic.trim().toLowerCase()) return false;
+
+                    return (qSubject === subject.trim().toLowerCase() && qChapter === chapter.trim().toLowerCase() && qTopic === topic.trim().toLowerCase() && (isBookRevision ? qIsBook : !qIsBook));
                 });
                 combinedPool.push(...topicPool);
             }
@@ -2719,15 +2762,23 @@ function initMentorFeatures() {
                 const userSnap = await getDocs(usersRef);
 
                 let studentsList = [];
-                userSnap.forEach(docSnap => {
+userSnap.forEach(docSnap => {
                     const data = docSnap.data();
                     const role = (data.role || 'STUDENT').toUpperCase();
                     if (role !== 'ADMIN' && role !== 'MENTOR' && role !== 'MANAGEMENT' && role !== 'BANNED') {
+                        let studentCourse = data.activeCourse || data.course || "";
+                        if (!studentCourse && data.subscriptions && typeof data.subscriptions === 'object') {
+                            const activeSubs = Object.keys(data.subscriptions).filter(k => {
+                                const exp = data.subscriptions[k];
+                                return exp === 'lifetime' || new Date(exp) > new Date();
+                            });
+                            if (activeSubs.length > 0) studentCourse = activeSubs.join(', ');
+                        }
                         studentsList.push({
                             id: docSnap.id,
                             name: data.fullName || "Unnamed User",
                             email: data.email || "No Email",
-                            course: data.activeCourse || data.course || "No Course"
+                            course: studentCourse || "Free Tier"
                         });
                     }
                 });
@@ -2742,13 +2793,15 @@ function initMentorFeatures() {
                             listCont.appendChild(msg);
                         } else {
                             // FIXED LAYOUT GENERATION logic to match the new image
-                            studentsList.sort((a, b) => a.name.localeCompare(b.name)).forEach(student => {
+studentsList.sort((a, b) => a.name.localeCompare(b.name)).forEach(student => {
                                 const lbl = document.createElement('label');
                                 lbl.className = 'student-item list-item';
                                 lbl.style.flexDirection = 'row';
+                                lbl.style.justifyContent = 'flex-start';
                                 lbl.style.alignItems = 'center';
                                 lbl.style.gap = '15px';
                                 lbl.style.padding = '12px';
+                                lbl.style.marginBottom = '10px';
 
                                 const cb = document.createElement('input');
                                 cb.type = 'checkbox';
@@ -2961,12 +3014,19 @@ async function hydrateUserState(dbData) {
     const now = Date.now();
     const dueTopics = [];
 
-    Object.keys(revisions).forEach(topicId => {
+Object.keys(revisions).forEach(topicId => {
         if (revisions[topicId].dueDate <= now && revisions[topicId].status !== 'missed') {
             let subj = "", chap = "", top = "";
             const parts = topicId.split('::');
-            if (parts.length >= 4) { subj = parts[0]; chap = parts[1]; top = parts[2]; }
-            else { const oldParts = topicId.split('_'); oldParts.pop(); top = oldParts.pop() || ''; chap = oldParts.pop() || ''; subj = oldParts.join('_') || ''; }
+            if (parts.length >= 6) {
+                subj = parts[0];
+                chap = parts[1];
+                top = [parts[2], parts[3], parts[4]].filter(Boolean).join(' › ');
+            } else if (parts.length >= 4) {
+                subj = parts[0]; chap = parts[1]; top = parts[2];
+            } else {
+                const oldParts = topicId.split('_'); oldParts.pop(); top = oldParts.pop() || ''; chap = oldParts.pop() || ''; subj = oldParts.join('_') || '';
+            }
             subj = subj || "General"; chap = chap || "Section"; top = top || revisions[topicId].topic || "Review Topic"; if (top === "Unknown Topic") top = "Topic";
             dueTopics.push({ id: topicId, subject: subj, chapter: chap, topic: top, step: revisions[topicId].intervalStep || 1 });
         }
@@ -3120,7 +3180,7 @@ async function hydrateUserState(dbData) {
                 document.body.style.cursor = 'wait';
                 const targetUrls = new Set();
                 globalMetadata.forEach(q => {
-                    const qId = getQID(q);
+            const topicName = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || q.Subtopic || q.subtopic || q.Topic || q.topic || q.Chapter || q.chapter || q.Subject || q.subject || "Core Material";
                     if (!q.isBookQuestion && globalBookmarks.includes(qId)) targetUrls.add(`Data/${activeCourse}/subjects/${sanitizeFilename(q.Subject || q.subject)}_${sanitizeFilename(q.Chapter || q.chapter)}.json`);
                 });
 
@@ -3151,12 +3211,31 @@ async function hydrateUserState(dbData) {
 
             if (bPool.length === 0 && isBook) return alert("Book bookmarks exist, but you must open the specific book first to load its questions into memory.");
 
-            let folderTree = {};
+let folderTree = {};
             bPool.forEach(q => {
                 let qId = getQID(q);
-                let f = "\u200B" + (globalBookmarkFolders[qId] || "For Revision"); let s = q.Subject || q.subject || 'Uncategorized'; let c = q.Chapter || q.chapter || 'General'; let t = q.Topic || q.topic || 'General';
-                if (!folderTree[f]) folderTree[f] = {}; if (!folderTree[f][s]) folderTree[f][s] = {}; if (!folderTree[f][s][c]) folderTree[f][s][c] = {};
-                folderTree[f][s][c][t] = (folderTree[f][s][c][t] || 0) + 1;
+                let f = "\u200B" + (globalBookmarkFolders[qId] || "For Revision"); 
+                let s = q.Subject || q.subject || 'Uncategorized'; 
+                let c = q.Chapter || q.chapter || 'General'; 
+                let t = q.Topic || q.topic || 'General';
+                let st = q.Subtopic || q.subtopic || '';
+                let sst = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || '';
+
+                if (!folderTree[f]) folderTree[f] = {}; 
+                if (!folderTree[f][s]) folderTree[f][s] = {}; 
+                if (!folderTree[f][s][c]) folderTree[f][s][c] = {};
+
+                if (sst) {
+                    const subKey = st || 'General';
+                    if (typeof folderTree[f][s][c][t] !== 'object') folderTree[f][s][c][t] = {};
+                    if (typeof folderTree[f][s][c][t][subKey] !== 'object') folderTree[f][s][c][t][subKey] = {};
+                    folderTree[f][s][c][t][subKey][sst] = (folderTree[f][s][c][t][subKey][sst] || 0) + 1;
+                } else if (st) {
+                    if (typeof folderTree[f][s][c][t] !== 'object') folderTree[f][s][c][t] = {};
+                    folderTree[f][s][c][t][st] = (folderTree[f][s][c][t][st] || 0) + 1;
+                } else {
+                    folderTree[f][s][c][t] = (folderTree[f][s][c][t] || 0) + 1;
+                }
             });
 
             activeCustomPool = bPool;

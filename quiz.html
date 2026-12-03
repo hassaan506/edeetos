@@ -25,13 +25,13 @@
     </div>
 
     <div class="quiz-content-wrapper">
-        <div class="top-nav-bar glass-panel">
-            <button class="exit-btn" id="global-exit-btn">Exit Session</button>
-<div class="top-tools">
-                <button id="theme-toggle-btn" class="pill-btn" title="Toggle Theme"><i class="fas fa-moon accent-text"></i> Theme</button>
-                <button id="shortcuts-btn" class="pill-btn">Keys ⌨️</button>
-               <button id="lab-values-btn" class="pill-btn practice-only">Labs 🔬</button>
-                <button id="pause-btn" class="pill-btn practice-only">Pause <i class="fas fa-pause accent-text"></i></button>
+<div class="top-nav-bar glass-panel">
+            <button class="exit-btn" id="global-exit-btn" title="Exit Session"><i class="fas fa-sign-out-alt"></i> <span class="hide-mobile">Exit Session</span></button>
+            <div class="top-tools">
+                <button id="theme-toggle-btn" class="pill-btn" title="Toggle Theme"><i class="fas fa-moon accent-text"></i> <span class="hide-mobile">Theme</span></button>
+                <button id="shortcuts-btn" class="pill-btn" title="Keyboard Shortcuts"><i class="fas fa-keyboard"></i> <span class="hide-mobile">Keys</span></button>
+                <button id="lab-values-btn" class="pill-btn practice-only" title="Lab Values"><i class="fas fa-flask"></i> <span class="hide-mobile">Labs</span></button>
+                <button id="pause-btn" class="pill-btn practice-only" title="Pause Session"><i class="fas fa-pause accent-text"></i> <span class="hide-mobile">Pause</span></button>
             </div>
             
             <div class="exam-timers exam-only hidden">
@@ -123,14 +123,14 @@
                     </div>
                 </div>
 
-                <div class="bottom-actions" id="bottom-actions-container">
+<div class="bottom-actions" id="bottom-actions-container">
                     <div class="action-row-top">
-                        <button id="prev-btn" class="action-btn nav-util-btn practice-only"><i class="fas fa-arrow-left"></i></button>
-                        <button id="skip-btn" class="action-btn nav-util-btn">Skip</button>
-                        <button id="ai-hint-btn" class="action-btn hint-btn practice-only hidden"><i class="far fa-lightbulb accent-text"></i> Hint</button>
-                        <button id="show-explanation-btn" class="action-btn explain-btn practice-only hidden">Explain</button>
+                        <button id="prev-btn" class="action-btn nav-util-btn practice-only" title="Previous"><i class="fas fa-arrow-left"></i></button>
+                        <button id="skip-btn" class="action-btn nav-util-btn" title="Skip"><i class="fas fa-forward"></i> <span class="hide-mobile">Skip</span></button>
+                        <button id="ai-hint-btn" class="action-btn hint-btn practice-only hidden" title="Hint"><i class="far fa-lightbulb accent-text"></i> <span class="hide-mobile">Hint</span></button>
+                        <button id="show-explanation-btn" class="action-btn explain-btn practice-only hidden"><i class="fas fa-book-open"></i> <span class="hide-mobile">Explain</span></button>
                     </div>
-                    <button id="next-btn" class="action-btn next-btn">Next Question <i class="fas fa-arrow-right"></i></button>
+<button id="next-btn" class="action-btn next-btn" title="Next Question"><span class="hide-mobile">Next Question</span> <i class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
 
@@ -483,9 +483,11 @@
                         <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
                     </select>
                 </div>
-                <div><label>Subject</label><input type="text" id="edit-q-subject" class="glass-input"></div>
+<div><label>Subject</label><input type="text" id="edit-q-subject" class="glass-input"></div>
                 <div><label>Chapter</label><input type="text" id="edit-q-chapter" class="glass-input"></div>
                 <div><label>Topic</label><input type="text" id="edit-q-topic" class="glass-input"></div>
+                <div><label>Subtopic</label><input type="text" id="edit-q-subtopic" class="glass-input"></div>
+                <div><label>Sub-subtopic</label><input type="text" id="edit-q-subsubtopic" class="glass-input"></div>
 				<div><label>Year</label><input type="text" id="edit-q-year" class="glass-input" placeholder="e.g. 2025"></div>
                 <div><label>Specialty</label><input type="text" id="edit-q-specialty" class="glass-input" placeholder="e.g. Surgery"></div>
                 <div><label>Exam</label><input type="text" id="edit-q-exam" class="glass-input" placeholder="e.g. Surgery 23 NOV AF"></div>

@@ -849,8 +849,7 @@ html.dark-mode .btn-filled-purple-alt {
 
 /* .feature-card: The individual subject card itself */
 .feature-card {
-    padding: 1rem 3rem;
-    /* <--- REDUCE THIS to make cards smaller */
+    padding: 1.25rem 1.5rem;
     transition: 0.3s ease;
     text-align: left;
     display: flex;
@@ -871,10 +870,11 @@ html.dark-mode .feature-card:hover {
 /* .card-header-flex: Wraps the Title and the fraction count (e.g. 10/500) */
 .card-header-flex {
     display: flex;
-    justify-content: space-around;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 12px;
     gap: 12px;
+    width: 100%;
 }
 
 .card-title {
@@ -1122,7 +1122,7 @@ html.dark-mode .cart-icon {
 
 /* Modal Body (.popup-body contains the scrollable area) */
 .popup-body {
-    padding: 0.5rem;
+    padding: 1.25rem;
     overflow-y: auto;
     flex-grow: 1;
 }
@@ -1145,8 +1145,8 @@ html.dark-mode .cart-icon {
 /* --- Hierarchy List Items (Inside the Hierarchy Popup) --- */
 .grid-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.2rem;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
     align-content: start;
 }
 
@@ -1154,14 +1154,13 @@ html.dark-mode .cart-icon {
 .list-item {
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
-    padding: 1rem;
-    /* <--- REDUCE THIS to shrink popup list items */
+    justify-content: space-between;
+    padding: 1rem 1.2rem;
     background: var(--bg-main);
     border-radius: var(--radius-sm);
     border: 1px solid var(--surface-border);
     transition: 0.2s;
-    gap: 0rem;
+    gap: 0.5rem;
     cursor: pointer;
 }
 
@@ -1182,7 +1181,8 @@ html.dark-mode .list-item:hover {
     width: 100%;
     flex-direction: row;
     align-items: center;
-    padding: 0.5rem 0.5rem;
+    justify-content: space-between;
+    padding: 0.85rem 1.2rem;
     background: color-mix(in srgb, var(--primary-ui) 5%, transparent);
     border-color: var(--primary-ui);
 }
@@ -1195,7 +1195,7 @@ html.dark-mode .hero-item {
 .popup-select-title {
     font-weight: 800;
     color: var(--primary-ui);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }
 
 html.dark-mode .popup-select-title {
@@ -1207,14 +1207,49 @@ html.dark-mode .popup-select-title {
     display: flex;
     align-items: center;
     color: var(--text-main);
-    font-size: 1.05rem;
-    gap: 10px;
+    font-size: 1rem;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.list-item-title .item-name {
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 .flex-center-gap8 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.count-wrapper {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.count-wrapper .badge,
+.gray-badge {
+    white-space: nowrap;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    padding: 4px 10px;
+    border-radius: 50px;
+}
+
+.instant-start-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* .item-checkbox: Custom checkboxes for the hierarchy list */
@@ -1893,10 +1928,14 @@ select.glass-input option {
     }
 
     .popup-body {
-        padding: 1.5rem;
+        padding: 1rem;
     }
 
     .popup-footer {
         padding: 1.5rem;
+    }
+
+    .grid-list {
+        grid-template-columns: 1fr;
     }
 }
