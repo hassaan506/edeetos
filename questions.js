@@ -103,6 +103,7 @@ let viewSpecificStats = {
 
 const loadedBooksCache = {};
 window.isSearchEngineLoading = false;
+window._searchDebug = { status: 'idle', error: '' };
 let searchInitPromise = null;
 window.activeChunksCache = new Proxy({}, {
     set: function (target, prop, value) {
@@ -599,6 +600,7 @@ async function initSearchEngine() {
     if (searchInitPromise) return searchInitPromise;
 
     window.isSearchEngineLoading = true;
+    window._searchDebug = { status: 'loading', error: '' };
     if (globalSearch) globalSearch.placeholder = "Booting Search Engine...";
 
     searchInitPromise = (async () => {
@@ -612,10 +614,12 @@ async function initSearchEngine() {
                 workerUrl, wasmUrl, 10 * 1024 * 1024
             );
             window.sqlWorker = worker;
+            window._searchDebug = { status: 'ready', error: '' };
             if (globalSearch) globalSearch.placeholder = "Search keywords among questions...";
             return worker;
         } catch (e) {
             console.error("Search engine initialization failed:", e);
+            window._searchDebug = { status: 'init_failed', error: e?.message || String(e) };
             if (globalSearch) globalSearch.placeholder = "Search topics and keywords...";
             return null;
         } finally {
@@ -630,9 +634,11 @@ async function initSearchEngine() {
 function searchMetadataFallback(query) {
     return globalMetadata.filter(q => {
         const qId = String(getQID(q));
-        const text = (q.question || q.Question || "").toLowerCase();
-        const hierarchyText = `${q.Subject || q.subject || ''} ${q.Chapter || q.chapter || ''} ${q.Topic || q.topic || ''} ${q.Subtopic || q.subtopic || ''}`.toLowerCase();
-        if (!text.includes(query) && !hierarchyText.includes(query) && !qId.toLowerCase().includes(query)) return false;
+        const combined = Object.values(q)
+            .map(v => (typeof v === 'string' || typeof v === 'number' ? String(v) : Array.isArray(v) ? v.join(' ') : ''))
+            .join(' ')
+            .toLowerCase();
+        if (!combined.includes(query)) return false;
         if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(qId) || globalPracticeMistakes.includes(qId) || globalExamMistakes.includes(qId))) return false;
         if (!passesDifficultyFilter(q)) return false;
         return true;
@@ -716,42 +722,56 @@ if (globalSearch && searchDropdown) {
                 await initSearchEngine();
             }
 
-            if (!window.sqlWorker) {
-                const fallbackMatches = searchMetadataFallback(query);
-                renderSearchResults(fallbackMatches, query);
-                return;
-            }
+            let results = [];
+            if (window.sqlWorker) {
+                const cleanWords = query.split(/\s+/).filter(Boolean);
+                const ftsQuery = cleanWords.map(term => `"${term.replace(/"/g, '""')}"*`).join(' ');
+                const sqlSafeFts = ftsQuery.replace(/'/g, "''");
+                const plainFts = cleanWords.map(term => `${term.replace(/['"*]/g, '')}*`).join(' ');
+                const likeSafe = query.replace(/'/g, "''");
 
-            const ftsQuery = query
-                .split(/\s+/)
-                .filter(Boolean)
-                .map(term => `"${term.replace(/"/g, '""')}"*`)
-                .join(' ');
-            const sqlSafeFts = ftsQuery.replace(/'/g, "''");
-
-            try {
-                const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${sqlSafeFts}' LIMIT 100`;
-                const results = await window.sqlWorker.db.query(sqlQuery);
-
-                const matchedMeta = results.map(r => {
-                    const rId = String(r.id);
-                    if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(rId) || globalPracticeMistakes.includes(rId) || globalExamMistakes.includes(rId))) return null;
-                    if (diffEasyFilter || diffMediumFilter || diffHardFilter) {
-                        const easy = diffEasyFilter?.checked; const medium = diffMediumFilter?.checked; const hard = diffHardFilter?.checked;
-                        if (easy || medium || hard) {
-                            const diff = (r.difficulty || "").toLowerCase().trim();
-                            if (!(easy && diff === 'easy') && !(medium && diff === 'medium') && !(hard && diff === 'hard')) { return null; }
+                try {
+                    const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${sqlSafeFts}' LIMIT 100`;
+                    results = await window.sqlWorker.db.query(sqlQuery);
+                    window._searchDebug.error = '';
+                } catch (err1) {
+                    window._searchDebug.error = err1?.message || String(err1);
+                    try {
+                        const sqlQuery2 = `SELECT id, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${plainFts}' LIMIT 100`;
+                        results = await window.sqlWorker.db.query(sqlQuery2);
+                        window._searchDebug.error = '';
+                    } catch (err2) {
+                        window._searchDebug.error = err2?.message || String(err2);
+                        try {
+                            const sqlQuery3 = `SELECT id, subject, chapter, topic, difficulty FROM search_data WHERE subject LIKE '%${likeSafe}%' OR chapter LIKE '%${likeSafe}%' OR topic LIKE '%${likeSafe}%' LIMIT 100`;
+                            results = await window.sqlWorker.db.query(sqlQuery3);
+                            window._searchDebug.error = '';
+                        } catch (err3) {
+                            window._searchDebug.error = err3?.message || String(err3);
+                            results = [];
                         }
                     }
-                    return { id: rId, QuestionID: rId, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false, _snippet: r.snippet };
-                }).filter(q => q !== null);
-
-                renderSearchResults(matchedMeta, query);
-            } catch (err) {
-                console.error("SQLite search query failed, falling back to metadata search:", err);
-                const fallbackMatches = searchMetadataFallback(query);
-                renderSearchResults(fallbackMatches, query);
+                }
             }
+
+            let matchedMeta = (results || []).map(r => {
+                const rId = String(r.id);
+                if (unattemptedFilter && unattemptedFilter.checked && (attemptedQuestions.includes(rId) || globalPracticeMistakes.includes(rId) || globalExamMistakes.includes(rId))) return null;
+                if (diffEasyFilter || diffMediumFilter || diffHardFilter) {
+                    const easy = diffEasyFilter?.checked; const medium = diffMediumFilter?.checked; const hard = diffHardFilter?.checked;
+                    if (easy || medium || hard) {
+                        const diff = (r.difficulty || "").toLowerCase().trim();
+                        if (!(easy && diff === 'easy') && !(medium && diff === 'medium') && !(hard && diff === 'hard')) { return null; }
+                    }
+                }
+                return { id: rId, QuestionID: rId, Subject: r.subject, Chapter: r.chapter, Topic: r.topic, Difficulty: r.difficulty, isBookQuestion: false, _snippet: r.snippet };
+            }).filter(q => q !== null);
+
+            if (matchedMeta.length === 0) {
+                matchedMeta = searchMetadataFallback(query);
+            }
+
+            renderSearchResults(matchedMeta, query);
         }, 300);
     });
 }
@@ -763,6 +783,14 @@ function renderSearchResults(matchedMeta, query) {
         div.className = 'search-item';
         div.style.color = '#94a3b8';
         div.textContent = `No matches found for "${query}"`;
+
+        const dbg = document.createElement('div');
+        dbg.style.fontSize = '0.72rem';
+        dbg.style.marginTop = '6px';
+        dbg.style.color = '#64748b';
+        dbg.textContent = `Debug: course=${activeCourse} | engine=${window._searchDebug?.status || 'unknown'} | meta=${globalMetadata.length}${window._searchDebug?.error ? ' | err=' + window._searchDebug.error : ''}`;
+        div.appendChild(dbg);
+
         searchDropdown.appendChild(div);
     } else {
         const limitCount = Math.min(matchedMeta.length, 50);
