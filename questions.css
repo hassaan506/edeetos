@@ -482,6 +482,27 @@ html.dark-mode .mode-toggle button.active-mode {
     opacity: 0.3;
 }
 
+.year-filter-select {
+    background: var(--surface-card);
+    color: var(--text-main);
+    border: 1px solid var(--surface-border);
+    border-radius: 50px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+}
+
+.year-filter-select:focus {
+    border-color: var(--primary-ui);
+}
+
+html.dark-mode .year-filter-select:focus {
+    border-color: var(--accent);
+}
+
 /* Filter Checkbox Colors */
 .filter-pill.easy span {
     color: var(--success);

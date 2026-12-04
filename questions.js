@@ -199,6 +199,7 @@ const startExamBtn = document.getElementById('start-exam-btn');
 const diffEasyFilter = document.getElementById('diff-easy-filter');
 const diffMediumFilter = document.getElementById('diff-medium-filter');
 const diffHardFilter = document.getElementById('diff-hard-filter');
+const yearFilter = document.getElementById('year-filter');
 const btnPushEdits = document.getElementById('btn-push-edits');
 const pendingEditsCount = document.getElementById('pending-edits-count');
 const darkModeBtn = document.getElementById('dark-mode-toggle');
@@ -874,6 +875,24 @@ function passesDifficultyFilter(q) {
     return false;
 }
 
+function passesYearFilter(q) {
+    if (!yearFilter || !yearFilter.value) return true;
+    const targetYear = String(yearFilter.value).trim();
+    const toArray = (val) => Array.isArray(val)
+        ? val.map(v => String(v).trim())
+        : (typeof val === 'string' ? val.split(',').map(v => v.trim()) : (val ? [String(val).trim()] : []));
+
+    const qYears = toArray(q.year || q.Year);
+    if (qYears.some(y => y === targetYear || y.includes(targetYear))) return true;
+
+    const qExams = toArray(q.exams || q.Exam);
+    for (let rawExam of qExams) {
+        const parsed = parseExamInfo(rawExam, "", "");
+        if (String(parsed.examYear) === targetYear) return true;
+    }
+    return false;
+}
+
 function triggerFilterUpdate() {
     if (currentView === 'book') renderBooksGrid();
     else renderGrid();
@@ -891,6 +910,7 @@ if (unattemptedFilter) unattemptedFilter.addEventListener('change', triggerFilte
 if (diffEasyFilter) diffEasyFilter.addEventListener('change', triggerFilterUpdate);
 if (diffMediumFilter) diffMediumFilter.addEventListener('change', triggerFilterUpdate);
 if (diffHardFilter) diffHardFilter.addEventListener('change', triggerFilterUpdate);
+if (yearFilter) yearFilter.addEventListener('change', triggerFilterUpdate);
 
 // ==========================================
 // 7. DATA LOADING & HIERARCHY TREES
@@ -902,9 +922,22 @@ async function loadDataAndBuildTree() {
         if (!hierarchyRes.ok) throw new Error("Hierarchy file not found");
 
         const hierarchyData = await hierarchyRes.json();
-        subjectTree = hierarchyData.subjects || {};
+subjectTree = hierarchyData.subjects || {};
         systemTree = hierarchyData.systems || {};
         examTree = hierarchyData.exams || {};
+
+        if (yearFilter) {
+            yearFilter.innerHTML = '<option value="">All Years</option>';
+            Object.keys(examTree)
+                .filter(y => y && y !== "Unknown Year")
+                .sort((a, b) => b.localeCompare(a))
+                .forEach(yr => {
+                    const opt = document.createElement('option');
+                    opt.value = yr;
+                    opt.textContent = yr;
+                    yearFilter.appendChild(opt);
+                });
+        }
 
         await fetchAllMetadata();
 
@@ -1186,7 +1219,7 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
 
 function renderListItem(itemName, nextData, level, itemPath) {
     const qCount = getQuestionCount(currentView, itemPath);
-    const filtersActive = (unattemptedFilter && unattemptedFilter.checked) || (diffEasyFilter && diffEasyFilter.checked) || (diffMediumFilter && diffMediumFilter.checked) || (diffHardFilter && diffHardFilter.checked);
+    const filtersActive = (unattemptedFilter && unattemptedFilter.checked) || (diffEasyFilter && diffEasyFilter.checked) || (diffMediumFilter && diffMediumFilter.checked) || (diffHardFilter && diffHardFilter.checked) || (yearFilter && yearFilter.value !== "");
     if (qCount === 0 && filtersActive) return;
 
     const doneCount = getSolvedCount(currentView, itemPath);
@@ -1329,7 +1362,7 @@ function getQuestionCount(view, pathArr, customPool = null) {
     }
 
     const isDefaultPool = (pool === globalMetadata || pool === activeCustomPool);
-    const noFiltersActive = (!diffEasyFilter?.checked && !diffMediumFilter?.checked && !diffHardFilter?.checked && !unattemptedFilter?.checked);
+    const noFiltersActive = (!diffEasyFilter?.checked && !diffMediumFilter?.checked && !diffHardFilter?.checked && !unattemptedFilter?.checked && (!yearFilter || !yearFilter.value));
 
     if (isDefaultPool && noFiltersActive && !isGlobalPopupActive) {
         let tree = {};
@@ -1358,9 +1391,10 @@ function getQuestionCount(view, pathArr, customPool = null) {
     if (pool && pool.length > 0) {
         const norm = (val) => String(val || "").trim().toLowerCase();
 
-        if (paths.length === 0) {
+if (paths.length === 0) {
             return pool.filter(q => {
                 if (!passesDifficultyFilter(q)) return false;
+                if (!passesYearFilter(q)) return false;
                 if (!isGlobalPopupActive && unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))) return false;
                 return true;
             }).length;
@@ -1368,6 +1402,7 @@ function getQuestionCount(view, pathArr, customPool = null) {
 
         return pool.filter(q => {
             if (!passesDifficultyFilter(q)) return false;
+            if (!passesYearFilter(q)) return false;
             if (!isGlobalPopupActive && unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))) return false;
 
             const qSubj = norm(q.Subject || q.subject);
