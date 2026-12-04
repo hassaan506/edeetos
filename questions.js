@@ -610,7 +610,7 @@ async function initSearchEngine() {
             const dbUrl = new URL(`./Data/${activeCourse}_search_index.sqlite.zip`, window.location.href).href;
 
             const worker = await createDbWorker(
-                [{ from: "inline", config: { serverMode: "full", url: dbUrl, requestChunkSize: 65536 } }],
+                [{ from: "inline", config: { serverMode: "full", url: dbUrl, requestChunkSize: 4096 } }],
                 workerUrl, wasmUrl, 10 * 1024 * 1024
             );
             window.sqlWorker = worker;
