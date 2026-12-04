@@ -610,7 +610,7 @@ async function initSearchEngine() {
             const dbUrl = new URL(`./Data/${activeCourse}_search_index.sqlite.zip`, window.location.href).href;
 
             const worker = await createDbWorker(
-                [{ from: "inline", config: { serverMode: "full", url: dbUrl, requestChunkSize: 4096 } }],
+                [{ from: "inline", config: { serverMode: "full", url: dbUrl, requestChunkSize: 65536 } }],
                 workerUrl, wasmUrl, 10 * 1024 * 1024
             );
             window.sqlWorker = worker;
@@ -731,7 +731,7 @@ if (globalSearch && searchDropdown) {
                 const likeSafe = query.replace(/'/g, "''");
 
                 try {
-                    const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${sqlSafeFts}' LIMIT 100`;
+                    const sqlQuery = `SELECT id, snippet(search_data, 1, '<b>', '</b>', '...', 15) as snippet, subject, chapter, topic, difficulty FROM search_data WHERE search_data MATCH '${sqlSafeFts}' LIMIT 50`;
                     results = await window.sqlWorker.db.query(sqlQuery);
                     window._searchDebug.error = '';
                 } catch (err1) {
