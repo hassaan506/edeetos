@@ -312,7 +312,7 @@ function getTreeCount(obj) {
     return sum;
 }
 
-function buildSubTree(pool) {
+function buildSubTree(pool, includePoint = false) {
     let tree = {};
     pool.forEach(q => {
         let s = q.Subject || q.subject || 'Uncategorized';
@@ -320,19 +320,44 @@ function buildSubTree(pool) {
         let t = q.Topic || q.topic || 'General';
         let st = q.Subtopic || q.subtopic || '';
         let sst = q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || '';
+        let pt = includePoint ? (String(q.Point || q.point || q.Points || '').trim() || 'General') : '';
 
         if (!tree[s]) tree[s] = {};
         if (!tree[s][c]) tree[s][c] = {};
-        if (sst) {
+
+        if (includePoint) {
             const subKey = st || 'General';
-            if (typeof tree[s][c][t] !== 'object') tree[s][c][t] = {};
-            if (typeof tree[s][c][t][subKey] !== 'object') tree[s][c][t][subKey] = {};
+            const sstKey = sst || 'General';
+            if (typeof tree[s][c][t] !== 'object' || tree[s][c][t] === null) {
+                tree[s][c][t] = (typeof tree[s][c][t] === 'number' && tree[s][c][t] > 0) ? { General: tree[s][c][t] } : {};
+            }
+            if (typeof tree[s][c][t][subKey] !== 'object' || tree[s][c][t][subKey] === null) {
+                tree[s][c][t][subKey] = (typeof tree[s][c][t][subKey] === 'number' && tree[s][c][t][subKey] > 0) ? { General: tree[s][c][t][subKey] } : {};
+            }
+            if (typeof tree[s][c][t][subKey][sstKey] !== 'object' || tree[s][c][t][subKey][sstKey] === null) {
+                tree[s][c][t][subKey][sstKey] = (typeof tree[s][c][t][subKey][sstKey] === 'number' && tree[s][c][t][subKey][sstKey] > 0) ? { General: tree[s][c][t][subKey][sstKey] } : {};
+            }
+            tree[s][c][t][subKey][sstKey][pt] = (tree[s][c][t][subKey][sstKey][pt] || 0) + 1;
+        } else if (sst) {
+            const subKey = st || 'General';
+            if (typeof tree[s][c][t] !== 'object' || tree[s][c][t] === null) {
+                tree[s][c][t] = (typeof tree[s][c][t] === 'number' && tree[s][c][t] > 0) ? { General: tree[s][c][t] } : {};
+            }
+            if (typeof tree[s][c][t][subKey] !== 'object' || tree[s][c][t][subKey] === null) {
+                tree[s][c][t][subKey] = (typeof tree[s][c][t][subKey] === 'number' && tree[s][c][t][subKey] > 0) ? { General: tree[s][c][t][subKey] } : {};
+            }
             tree[s][c][t][subKey][sst] = (tree[s][c][t][subKey][sst] || 0) + 1;
         } else if (st) {
-            if (typeof tree[s][c][t] !== 'object') tree[s][c][t] = {};
+            if (typeof tree[s][c][t] !== 'object' || tree[s][c][t] === null) {
+                tree[s][c][t] = (typeof tree[s][c][t] === 'number' && tree[s][c][t] > 0) ? { General: tree[s][c][t] } : {};
+            }
             tree[s][c][t][st] = (tree[s][c][t][st] || 0) + 1;
         } else {
-            tree[s][c][t] = (tree[s][c][t] || 0) + 1;
+            if (typeof tree[s][c][t] === 'object' && tree[s][c][t] !== null) {
+                tree[s][c][t]['General'] = (tree[s][c][t]['General'] || 0) + 1;
+            } else {
+                tree[s][c][t] = (tree[s][c][t] || 0) + 1;
+            }
         }
     });
     return tree;
@@ -982,9 +1007,12 @@ async function loadAndOpenBook(book) {
 
             bookQuestions.forEach(q => {
                 q.QuestionID = q.id;
-                q.Subject = book.title;
-                q.Chapter = q.chapter;
-                q.Topic = q.topic;
+                // NOTE: do NOT set q.Subject = book.title — keep the real CSV subject
+                q.Subject = q.subject || q.Subject || 'Uncategorized';
+                q.Chapter = q.chapter || 'General';
+                q.Topic = q.topic || 'General';
+                q.Subtopic = q.subtopic || q.Subtopic || '';
+                q['Sub-subtopic'] = q.subsubtopic || q['Sub-subtopic'] || q.SubSubtopic || '';
                 q.Exam = q.exams;
                 q.Year = q.year;
                 q.isBookQuestion = true;
@@ -994,19 +1022,15 @@ async function loadAndOpenBook(book) {
             allQuestions = allQuestions.filter(q => q.bookName !== book.file);
             allQuestions.push(...bookQuestions);
         }
-
         let bookQuestions = loadedBooksCache[book.file];
-        let tempBookTree = {};
-        bookQuestions.forEach(q => {
-            if (q.Chapter) {
-                if (!tempBookTree[q.Chapter]) tempBookTree[q.Chapter] = [];
-                if (q.Topic && !tempBookTree[q.Chapter].includes(q.Topic)) tempBookTree[q.Chapter].push(q.Topic);
-            }
-        });
+
+        // Only promote Point to a hierarchy level if the book actually uses it
+        const hasPointValues = bookQuestions.some(q => String(q.Point || q.point || q.Points || '').trim() !== '');
+        const fullBookTree = buildSubTree(bookQuestions, hasPointValues);
 
         activeCustomPool = bookQuestions;
         document.body.style.cursor = 'default';
-        openPopup(book.title, tempBookTree, 'Level1', []);
+        openPopup(book.title, fullBookTree, 'Level1', []);
     } catch (error) {
         document.body.style.cursor = 'default';
         alert("Failed to load book content.");
@@ -1370,9 +1394,8 @@ function getQuestionCount(view, pathArr, customPool = null) {
         else if (view === 'system') tree = systemTree;
         else if (view === 'exam') tree = examTree;
         else if (view === 'book') {
-            let current = activeCustomPool ? buildSubTree(activeCustomPool) : {};
-            const subjects = Object.keys(current);
-            if (subjects.length > 0) current = current[subjects[0]];
+            const includePoint = !!(activeCustomPool && activeCustomPool.some(q => String(q.Point || q.point || q.Points || '').trim() !== ''));
+            let current = activeCustomPool ? buildSubTree(activeCustomPool, includePoint) : {};
             for (let p of paths) {
                 if (current && current[p]) current = current[p]; else return 0;
             }
@@ -1473,8 +1496,15 @@ if (paths.length === 0) {
                 if (paths[3] && qTop !== norm(paths[3])) return false;
             } else if (view === 'book') {
                 if (!q.isBookQuestion) return false;
-                if (paths[0] && qChap !== norm(paths[0])) return false;
-                if (paths[1] && qTop !== norm(paths[1])) return false;
+                if (paths[0] && qSubj !== norm(paths[0])) return false;
+                if (paths[1] && qChap !== norm(paths[1])) return false;
+                if (paths[2] && qTop !== norm(paths[2])) return false;
+                if (paths[3] && qSubTop !== norm(paths[3])) return false;
+                if (paths[4] && qSubSubTop !== norm(paths[4])) return false;
+                if (paths[5]) {
+                    const qPoint = String(q.Point || q.point || q.Points || '').trim() || 'General';
+                    if (norm(qPoint) !== norm(paths[5])) return false;
+                }
             }
             return true;
         }).length;
@@ -2333,7 +2363,18 @@ function generateRevisionQuiz(topicIdsArray, intervalDay) {
                         const response = await fetchDecrypted(`Books/${book.file}_questions.json`, { cache: 'no-cache' });
                         if (response.ok) {
                             let bookQuestions = await response.json();
-                            bookQuestions.forEach(q => { q.QuestionID = q.id; q.Subject = book.title; q.Chapter = q.chapter; q.Topic = q.topic; q.Exam = q.exams; q.Year = q.year; q.isBookQuestion = true; q.bookName = book.file; });
+                            bookQuestions.forEach(q => {
+                                q.QuestionID = q.id;
+                                q.Subject = q.subject || q.Subject || 'Uncategorized';
+                                q.Chapter = q.chapter || 'General';
+                                q.Topic = q.topic || 'General';
+                                q.Subtopic = q.subtopic || q.Subtopic || '';
+                                q['Sub-subtopic'] = q.subsubtopic || q['Sub-subtopic'] || q.SubSubtopic || '';
+                                q.Exam = q.exams;
+                                q.Year = q.year;
+                                q.isBookQuestion = true;
+                                q.bookName = book.file;
+                            });
                             loadedBooksCache[book.file] = bookQuestions;
                             allQuestions = allQuestions.filter(q => q.bookName !== book.file);
                             allQuestions.push(...bookQuestions);
