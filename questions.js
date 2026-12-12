@@ -79,6 +79,7 @@ let examTree = {};
 let allQuestions = [];
 let globalMetadata = [];
 let currentView = "subject";
+let systemViewMode = "subject"; 
 let currentMode = "practice";
 let selectedCart = new Set();
 let popupHistory = [];
@@ -900,25 +901,49 @@ function passesDifficultyFilter(q) {
     return false;
 }
 
+let selectedYears = new Set();
+
+function syncSelectedYearsFromUI() {
+    selectedYears.clear();
+    if (!yearFilter) return;
+
+    if (yearFilter.tagName === 'SELECT') {
+        if (yearFilter.multiple) {
+            Array.from(yearFilter.selectedOptions).forEach(opt => {
+                if (opt.value) selectedYears.add(String(opt.value).trim());
+            });
+        } else if (yearFilter.value) {
+            selectedYears.add(String(yearFilter.value).trim());
+        }
+        return;
+    }
+
+    yearFilter.querySelectorAll('input[type="checkbox"][data-year]:checked').forEach(cb => {
+        selectedYears.add(String(cb.getAttribute('data-year')).trim());
+    });
+}
+
 function passesYearFilter(q) {
-    if (!yearFilter || !yearFilter.value) return true;
-    const targetYear = String(yearFilter.value).trim();
+    if (selectedYears.size === 0) return true;
     const toArray = (val) => Array.isArray(val)
         ? val.map(v => String(v).trim())
         : (typeof val === 'string' ? val.split(',').map(v => v.trim()) : (val ? [String(val).trim()] : []));
 
     const qYears = toArray(q.year || q.Year);
-    if (qYears.some(y => y === targetYear || y.includes(targetYear))) return true;
+    for (const targetYear of selectedYears) {
+        if (qYears.some(y => y === targetYear || y.includes(targetYear))) return true;
+    }
 
     const qExams = toArray(q.exams || q.Exam);
     for (let rawExam of qExams) {
         const parsed = parseExamInfo(rawExam, "", "");
-        if (String(parsed.examYear) === targetYear) return true;
+        if (selectedYears.has(String(parsed.examYear).trim())) return true;
     }
     return false;
 }
 
 function triggerFilterUpdate() {
+    syncSelectedYearsFromUI();
     if (currentView === 'book') renderBooksGrid();
     else renderGrid();
 
@@ -951,17 +976,40 @@ subjectTree = hierarchyData.subjects || {};
         systemTree = hierarchyData.systems || {};
         examTree = hierarchyData.exams || {};
 
-        if (yearFilter) {
-            yearFilter.innerHTML = '<option value="">All Years</option>';
-            Object.keys(examTree)
+if (yearFilter) {
+            selectedYears.clear();
+            const sortedYears = Object.keys(examTree)
                 .filter(y => y && y !== "Unknown Year")
-                .sort((a, b) => b.localeCompare(a))
-                .forEach(yr => {
+                .sort((a, b) => b.localeCompare(a));
+
+            if (yearFilter.tagName === 'SELECT') {
+                yearFilter.innerHTML = '';
+                sortedYears.forEach(yr => {
                     const opt = document.createElement('option');
                     opt.value = yr;
                     opt.textContent = yr;
                     yearFilter.appendChild(opt);
                 });
+            } else {
+                yearFilter.textContent = '';
+                sortedYears.forEach(yr => {
+                    const lbl = document.createElement('label');
+                    lbl.className = 'year-filter-pill';
+                    lbl.style.display = 'inline-flex';
+                    lbl.style.alignItems = 'center';
+                    lbl.style.gap = '6px';
+                    lbl.style.cursor = 'pointer';
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.setAttribute('data-year', yr);
+                    cb.addEventListener('change', triggerFilterUpdate);
+
+                    lbl.appendChild(cb);
+                    lbl.appendChild(document.createTextNode(yr));
+                    yearFilter.appendChild(lbl);
+                });
+            }
         }
 
         await fetchAllMetadata();
@@ -1159,6 +1207,187 @@ if (popupOverlay) {
     };
 }
 
+function collectSystemTopics(systemName) {
+    const norm = (v) => String(v || '').trim();
+    const topicMap = new Map(); // normalizedTopic -> { topic, subjects: Map<subjectName, { subject, count, paths }> }
+
+    const walk = (node, pth) => {
+        if (typeof node === 'number') {
+            const subjectName = pth[1] ? norm(pth[1]) : 'Uncategorized';
+            const topicName = pth[pth.length - 1] ? norm(pth[pth.length - 1]) : 'General';
+            const key = topicName.toLowerCase();
+
+            if (!topicMap.has(key)) {
+                topicMap.set(key, { topic: topicName, subjects: new Map() });
+            }
+            const entry = topicMap.get(key);
+            if (!entry.subjects.has(subjectName)) {
+                entry.subjects.set(subjectName, { subject: subjectName, count: 0, paths: [] });
+            }
+            const subjEntry = entry.subjects.get(subjectName);
+            subjEntry.count += node;
+            subjEntry.paths.push([systemName, ...pth]);
+            return;
+        }
+        if (!node || typeof node !== 'object') return;
+        for (const k of Object.keys(node)) {
+            walk(node[k], [...pth, k]);
+        }
+    };
+
+    const sysRoot = systemTree[systemName] || {};
+    walk(sysRoot, []);
+
+    const pool = activeCustomPool || globalMetadata || [];
+    const hasFilters = (unattemptedFilter && unattemptedFilter.checked) ||
+        (diffEasyFilter && diffEasyFilter.checked) ||
+        (diffMediumFilter && diffMediumFilter.checked) ||
+        (diffHardFilter && diffHardFilter.checked) ||
+        selectedYears.size > 0;
+
+    if (hasFilters && pool.length > 0) {
+        topicMap.forEach((entry) => {
+            entry.subjects.forEach((subjEntry) => {
+                subjEntry.count = pool.filter(q => {
+                    if (q.isBookQuestion) return false;
+                    if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return false;
+                    const qId = getQID(q);
+                    if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(qId)) return false;
+                    const qSys = norm(q.Chapter || q.chapter).toLowerCase();
+                    const qSubj = norm(q.Subject || q.subject).toLowerCase();
+                    const qTop = norm(q.Topic || q.topic).toLowerCase();
+                    return qSys === systemName.toLowerCase() &&
+                        qSubj === subjEntry.subject.toLowerCase() &&
+                        qTop === entry.topic.toLowerCase();
+                }).length;
+            });
+        });
+    }
+
+    return Array.from(topicMap.values())
+        .map(entry => {
+            const activeSubjects = Array.from(entry.subjects.values()).filter(s => s.count > 0);
+            const totalCount = activeSubjects.reduce((sum, s) => sum + s.count, 0);
+            return { topic: entry.topic, totalCount, subjects: activeSubjects };
+        })
+        .filter(item => item.totalCount > 0)
+        .sort((a, b) => a.topic.localeCompare(b.topic));
+}
+
+async function startTopicAttempt(systemName, topicName, chosenSubject = null) {
+    const targetSubjects = chosenSubject ? [chosenSubject] : null;
+    const pool = await fetchRequiredChunks('system', [[systemName]]);
+    const norm = (v) => String(v || '').trim().toLowerCase();
+
+    let filtered = pool.filter(q => {
+        if (q.isBookQuestion) return false;
+        if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return false;
+        const qId = getQID(q);
+        if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(qId)) return false;
+        const qSys = norm(q.Chapter || q.chapter);
+        const qTop = norm(q.Topic || q.topic);
+        const qSubj = norm(q.Subject || q.subject || 'Uncategorized');
+        if (qSys !== norm(systemName) || qTop !== norm(topicName)) return false;
+        if (targetSubjects && !targetSubjects.some(s => norm(s) === qSubj)) return false;
+        return true;
+    });
+
+    const qCountVal = parseInt(document.getElementById('exam-q-count')?.value);
+    if (qCountVal && qCountVal > 0 && qCountVal < filtered.length) {
+        filtered = filtered.sort(() => 0.5 - Math.random()).slice(0, qCountVal);
+    }
+
+    const hydrated = await hydrateQuestions(filtered);
+    const label = chosenSubject ? `${topicName} (${chosenSubject})` : `${topicName} (All Subjects)`;
+    launchQuiz(hydrated, currentMode, currentMode === 'exam' ? (parseInt(document.getElementById('exam-timer')?.value) || 30) : 0, label);
+}
+
+function openTopicSubjectPicker(systemName, topicEntry) {
+    if (!popupList) return;
+    const existingPicker = document.getElementById('topic-subject-picker');
+    if (existingPicker) existingPicker.remove();
+
+    const box = document.createElement('div');
+    box.id = 'topic-subject-picker';
+    box.className = 'glass-panel';
+    box.style.padding = '14px';
+    box.style.marginBottom = '14px';
+    box.style.border = '1px solid var(--surface-border)';
+    box.style.borderRadius = '10px';
+
+    const heading = document.createElement('div');
+    heading.style.fontWeight = '700';
+    heading.style.marginBottom = '10px';
+    heading.textContent = `${topicEntry.topic} — Choose Scope`;
+    box.appendChild(heading);
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'btn-solid w-100';
+    allBtn.style.marginBottom = '10px';
+    allBtn.textContent = `Attempt All Subjects (${topicEntry.totalCount} Qs)`;
+    allBtn.onclick = () => startTopicAttempt(systemName, topicEntry.topic, null);
+    box.appendChild(allBtn);
+
+    topicEntry.subjects.forEach(subjObj => {
+        const sBtn = document.createElement('button');
+        sBtn.className = 'btn-outline w-100';
+        sBtn.style.marginBottom = '8px';
+        sBtn.textContent = `${subjObj.subject} (${subjObj.count} Qs)`;
+        sBtn.onclick = () => startTopicAttempt(systemName, topicEntry.topic, subjObj.subject);
+        box.appendChild(sBtn);
+    });
+
+    popupList.prepend(box);
+}
+
+function renderSystemTopicView(systemName) {
+    if (!popupList) return;
+    const topics = collectSystemTopics(systemName);
+    if (topics.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'list-item';
+        empty.textContent = 'No topics match the current filters in this system.';
+        popupList.appendChild(empty);
+        return;
+    }
+
+    topics.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'list-item';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'item-name';
+        titleEl.textContent = `${item.topic} (${item.totalCount} Qs)`;
+
+        const badgesWrap = document.createElement('div');
+        badgesWrap.style.display = 'flex';
+        badgesWrap.style.flexWrap = 'wrap';
+        badgesWrap.style.gap = '6px';
+        badgesWrap.style.marginTop = '8px';
+
+        item.subjects.forEach(s => {
+            const pill = document.createElement('span');
+            pill.className = 'badge gray-badge';
+            pill.textContent = `${s.subject}: ${s.count}`;
+            badgesWrap.appendChild(pill);
+        });
+
+        const selectBtn = document.createElement('button');
+        selectBtn.className = 'btn-outline w-100 mt-10';
+        selectBtn.textContent = 'Select Subject / Attempt';
+        selectBtn.onclick = (e) => {
+            e.stopPropagation();
+            openTopicSubjectPicker(systemName, item);
+        };
+
+        row.onclick = () => openTopicSubjectPicker(systemName, item);
+        row.appendChild(titleEl);
+        row.appendChild(badgesWrap);
+        row.appendChild(selectBtn);
+        popupList.appendChild(row);
+    });
+}
+
 function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
     if (!isBackNav) popupHistory.push({ title, dataObj, level, pathArr });
 
@@ -1169,8 +1398,32 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
     if (popupOverlay) popupOverlay.style.display = 'flex';
     if (popupBack) popupBack.style.display = popupHistory.length > 1 ? 'inline-block' : 'none';
 
+    const isSystemRoot = currentView === 'system' && level === 'Level1' && pathArr.length === 1 && !isGlobalPopupActive;
+
+    if (isSystemRoot && popupList) {
+        const toggleWrap = document.createElement('div');
+        toggleWrap.style.display = 'flex';
+        toggleWrap.style.justifyContent = 'space-between';
+        toggleWrap.style.alignItems = 'center';
+        toggleWrap.style.marginBottom = '10px';
+        toggleWrap.style.gap = '8px';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.id = 'btn-toggle-topic-view';
+        toggleBtn.className = 'btn-outline';
+        toggleBtn.textContent = systemViewMode === 'topic' ? 'Switch to Subject View' : 'Toggle Topic View';
+        toggleBtn.onclick = () => {
+            systemViewMode = systemViewMode === 'topic' ? 'subject' : 'topic';
+            popupHistory.pop();
+            openPopup(title, dataObj, level, pathArr, false);
+        };
+
+        toggleWrap.appendChild(toggleBtn);
+        popupList.appendChild(toggleWrap);
+    }
+
     const tplSelectAll = document.getElementById('tpl-popup-select-all');
-    if (tplSelectAll && popupList) {
+    if (tplSelectAll && popupList && !(isSystemRoot && systemViewMode === 'topic')) {
         const clone = tplSelectAll.content.cloneNode(true);
         clone.querySelector('.popup-select-title').textContent = `Select Full ${title}`;
         const selectBtn = clone.querySelector('.popup-select-btn');
@@ -1186,6 +1439,11 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
             selectBtn.textContent = allAreChecked ? 'Select All' : 'Deselect All';
         };
         popupList.appendChild(clone);
+    }
+
+    if (isSystemRoot && systemViewMode === 'topic') {
+        renderSystemTopicView(pathArr[0]);
+        return;
     }
 
     if (Array.isArray(dataObj)) {
@@ -1385,8 +1643,8 @@ function getQuestionCount(view, pathArr, customPool = null) {
         paths.shift();
     }
 
-    const isDefaultPool = (pool === globalMetadata || pool === activeCustomPool);
-    const noFiltersActive = (!diffEasyFilter?.checked && !diffMediumFilter?.checked && !diffHardFilter?.checked && !unattemptedFilter?.checked && (!yearFilter || !yearFilter.value));
+const isDefaultPool = (pool === globalMetadata || pool === activeCustomPool);
+    const noFiltersActive = (!diffEasyFilter?.checked && !diffMediumFilter?.checked && !diffHardFilter?.checked && !unattemptedFilter?.checked && selectedYears.size === 0);
 
     if (isDefaultPool && noFiltersActive && !isGlobalPopupActive) {
         let tree = {};
