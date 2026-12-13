@@ -382,6 +382,7 @@ html.dark-mode .text-blue {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    overflow: visible !important;
 }
 
 .search-wrapper {
@@ -1826,7 +1827,171 @@ select.glass-input option {
     color: var(--text-main);
     padding: 10px;
 }
+/* ========================================== */
+/* --- YEAR FILTER DROPDOWN --- */
+/* ========================================== */
+.control-bar.glass-panel.sticky-control {
+    overflow: visible !important;
+    z-index: 200 !important;
+}
 
+.year-filter-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-width: 122px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--surface-card);
+    color: var(--text-main);
+    border: 1px solid var(--surface-border);
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.year-filter-dropdown-toggle:hover,
+.year-filter-dropdown-toggle.open {
+    border-color: var(--primary-ui);
+}
+
+html.dark-mode .year-filter-dropdown-toggle:hover,
+html.dark-mode .year-filter-dropdown-toggle.open {
+    border-color: var(--accent);
+}
+
+.year-filter-dropdown-toggle.has-selection {
+    background: color-mix(in srgb, var(--primary-ui) 8%, var(--surface-card));
+    border-color: var(--primary-ui);
+}
+
+html.dark-mode .year-filter-dropdown-toggle.has-selection {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-card));
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.year-toggle-chevron {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.year-filter-dropdown-toggle.open .year-toggle-chevron {
+    transform: rotate(180deg);
+}
+
+.year-filter-dropdown-menu {
+    flex-direction: column;
+    width: 185px;
+    background: var(--surface-card);
+    color: var(--text-main);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 34px rgba(8, 9, 11, 0.14);
+    z-index: 9999;
+    overflow: hidden;
+    animation: yearMenuFade 0.15s ease-out;
+}
+
+html.dark-mode .year-filter-dropdown-menu {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes yearMenuFade {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.year-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--surface-border);
+    background: var(--bg-main);
+    flex-shrink: 0;
+}
+
+.year-dropdown-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+.year-clear-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--error);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.year-clear-btn:hover {
+    background: color-mix(in srgb, var(--error) 12%, transparent);
+}
+
+.year-dropdown-list {
+    display: flex;
+    flex-direction: column;
+    padding: 0.35rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 2px;
+}
+
+.year-option-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    transition: background-color 0.15s ease;
+    user-select: none;
+}
+
+.year-option-item:hover {
+    background: var(--bg-main);
+}
+
+.year-option-item .item-checkbox {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+}
+
+.year-option-item .item-checkbox:checked::after {
+    font-size: 10px;
+}
+
+.year-option-item:has(.item-checkbox:checked) {
+    background: color-mix(in srgb, var(--primary-ui) 6%, transparent);
+    font-weight: 700;
+}
+
+html.dark-mode .year-option-item:has(.item-checkbox:checked) {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
 /* ========================================== */
 /* --- 12. RESPONSIVE / MOBILE ADAPTATION --- */
 /* ========================================== */

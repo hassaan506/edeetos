@@ -201,6 +201,7 @@ const diffEasyFilter = document.getElementById('diff-easy-filter');
 const diffMediumFilter = document.getElementById('diff-medium-filter');
 const diffHardFilter = document.getElementById('diff-hard-filter');
 const yearFilter = document.getElementById('year-filter');
+const multiYearFilter = document.getElementById('multi-year-filter');
 const btnPushEdits = document.getElementById('btn-push-edits');
 const pendingEditsCount = document.getElementById('pending-edits-count');
 const darkModeBtn = document.getElementById('dark-mode-toggle');
@@ -903,26 +904,6 @@ function passesDifficultyFilter(q) {
 
 let selectedYears = new Set();
 
-function syncSelectedYearsFromUI() {
-    selectedYears.clear();
-    if (!yearFilter) return;
-
-    if (yearFilter.tagName === 'SELECT') {
-        if (yearFilter.multiple) {
-            Array.from(yearFilter.selectedOptions).forEach(opt => {
-                if (opt.value) selectedYears.add(String(opt.value).trim());
-            });
-        } else if (yearFilter.value) {
-            selectedYears.add(String(yearFilter.value).trim());
-        }
-        return;
-    }
-
-    yearFilter.querySelectorAll('input[type="checkbox"][data-year]:checked').forEach(cb => {
-        selectedYears.add(String(cb.getAttribute('data-year')).trim());
-    });
-}
-
 function passesYearFilter(q) {
     if (selectedYears.size === 0) return true;
     const toArray = (val) => Array.isArray(val)
@@ -941,6 +922,34 @@ function passesYearFilter(q) {
     }
     return false;
 }
+
+
+function syncSelectedYearsFromUI() {
+    selectedYears.clear();
+
+    if (!multiYearFilter) return;
+
+    multiYearFilter.querySelectorAll(
+        'input[type="checkbox"][data-year]:checked'
+    ).forEach(cb => {
+        selectedYears.add(String(cb.getAttribute('data-year')).trim());
+    });
+
+const toggle = multiYearFilter.querySelector('.year-filter-dropdown-toggle');
+    const toggleLabel = multiYearFilter.querySelector('.year-toggle-label');
+
+    if (toggle && toggleLabel) {
+        toggle.classList.toggle('has-selection', selectedYears.size > 0);
+        if (selectedYears.size === 0) {
+            toggleLabel.textContent = 'All Years';
+        } else if (selectedYears.size === 1) {
+            toggleLabel.textContent = Array.from(selectedYears)[0];
+        } else {
+            toggleLabel.textContent = `${selectedYears.size} Years`;
+        }
+    }
+}
+
 
 function triggerFilterUpdate() {
     syncSelectedYearsFromUI();
@@ -969,55 +978,151 @@ async function loadDataAndBuildTree() {
     try {
         if (!activeCourse) return;
         const hierarchyRes = await fetchDecrypted(`Data/${activeCourse}_hierarchy.json`, { cache: 'no-cache' });
-        if (!hierarchyRes.ok) throw new Error("Hierarchy file not found");
+        if (!hierarchyRes.ok) throw new Error(`Hierarchy file not found (${hierarchyRes.status})`);
 
         const hierarchyData = await hierarchyRes.json();
-subjectTree = hierarchyData.subjects || {};
+        subjectTree = hierarchyData.subjects || {};
         systemTree = hierarchyData.systems || {};
         examTree = hierarchyData.exams || {};
 
-if (yearFilter) {
-            selectedYears.clear();
-            const sortedYears = Object.keys(examTree)
-                .filter(y => y && y !== "Unknown Year")
-                .sort((a, b) => b.localeCompare(a));
+if (multiYearFilter) {
+    const sortedYears = Object.keys(examTree)
+        .filter(y => y && y !== "Unknown Year")
+        .sort((a, b) => b.localeCompare(a));
 
-            if (yearFilter.tagName === 'SELECT') {
-                yearFilter.innerHTML = '';
-                sortedYears.forEach(yr => {
-                    const opt = document.createElement('option');
-                    opt.value = yr;
-                    opt.textContent = yr;
-                    yearFilter.appendChild(opt);
-                });
-            } else {
-                yearFilter.textContent = '';
-                sortedYears.forEach(yr => {
-                    const lbl = document.createElement('label');
-                    lbl.className = 'year-filter-pill';
-                    lbl.style.display = 'inline-flex';
-                    lbl.style.alignItems = 'center';
-                    lbl.style.gap = '6px';
-                    lbl.style.cursor = 'pointer';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'year-filter-dropdown-toggle';
 
-                    const cb = document.createElement('input');
-                    cb.type = 'checkbox';
-                    cb.setAttribute('data-year', yr);
-                    cb.addEventListener('change', triggerFilterUpdate);
+    const toggleText = document.createElement('span');
+    toggleText.className = 'year-toggle-label';
+    toggleText.textContent = 'All Years';
 
-                    lbl.appendChild(cb);
-                    lbl.appendChild(document.createTextNode(yr));
-                    yearFilter.appendChild(lbl);
-                });
-            }
+    const toggleIcon = document.createElement('i');
+    toggleIcon.className = 'fas fa-chevron-down year-toggle-chevron';
+
+    toggle.appendChild(toggleText);
+    toggle.appendChild(toggleIcon);
+
+    const menu = document.createElement('div');
+    menu.className = 'year-filter-dropdown-menu';
+    menu.style.display = 'none';
+
+    const header = document.createElement('div');
+    header.className = 'year-dropdown-header';
+
+    const headerTitle = document.createElement('span');
+    headerTitle.className = 'year-dropdown-title';
+    headerTitle.textContent = 'Exam Year';
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'year-clear-btn';
+    clearBtn.textContent = 'Reset';
+
+    clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+        triggerFilterUpdate();
+    });
+
+    header.appendChild(headerTitle);
+    header.appendChild(clearBtn);
+    menu.appendChild(header);
+
+    const listWrap = document.createElement('div');
+    listWrap.className = 'year-dropdown-list';
+
+    sortedYears.forEach(yr => {
+        const label = document.createElement('label');
+        label.className = 'year-option-item';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'item-checkbox';
+        cb.setAttribute('data-year', yr);
+
+        cb.addEventListener('change', triggerFilterUpdate);
+
+        const span = document.createElement('span');
+        span.className = 'year-option-text';
+        span.textContent = yr;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        listWrap.appendChild(label);
+    });
+
+    menu.appendChild(listWrap);
+    multiYearFilter.replaceChildren(toggle, menu);
+    multiYearFilter.style.position = 'relative';
+
+    const closeMenu = () => {
+        menu.style.display = 'none';
+        toggle.classList.remove('open');
+    };
+
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpening = menu.style.display === 'none';
+        if (!isOpening) {
+            closeMenu();
+            return;
         }
+        menu.style.display = 'flex';
+        toggle.classList.add('open');
+
+        const rect = toggle.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+        menu.style.position = 'fixed';
+        menu.style.left = `${Math.min(rect.left, window.innerWidth - 195)}px`;
+
+        if (spaceBelow < 180 && spaceAbove > spaceBelow) {
+            menu.style.top = 'auto';
+            menu.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+            menu.style.maxHeight = `${Math.min(260, spaceAbove)}px`;
+        } else {
+            menu.style.bottom = 'auto';
+            menu.style.top = `${rect.bottom + 8}px`;
+            menu.style.maxHeight = `${Math.min(260, Math.max(130, spaceBelow))}px`;
+        }
+    });
+
+    if (multiYearFilter.dataset.dropdownReady !== 'true') {
+        document.addEventListener('click', (e) => {
+            if (!multiYearFilter.contains(e.target)) {
+                const currentMenu = multiYearFilter.querySelector('.year-filter-dropdown-menu');
+                const currentToggle = multiYearFilter.querySelector('.year-filter-dropdown-toggle');
+                if (currentMenu) currentMenu.style.display = 'none';
+                if (currentToggle) currentToggle.classList.remove('open');
+            }
+        });
+        window.addEventListener('scroll', closeMenu, { passive: true });
+        multiYearFilter.dataset.dropdownReady = 'true';
+    }
+
+    selectedYears.clear();
+}
 
         await fetchAllMetadata();
 
         initSearchEngine();
 
         renderGrid();
-    } catch (error) { }
+} catch (error) {
+        console.error("Failed to load hierarchy/metadata:", error);
+        if (subjectsGrid) {
+            subjectsGrid.textContent = '';
+            const errDiv = document.createElement('div');
+            errDiv.style.padding = '16px';
+            errDiv.style.color = '#f87171';
+            errDiv.textContent = `Could not load course data (${activeCourse}). Check console for details.`;
+            subjectsGrid.appendChild(errDiv);
+        }
+    }
 }
 
 async function fetchAllMetadata() {
@@ -1207,26 +1312,51 @@ if (popupOverlay) {
     };
 }
 
+function getSystemField(q) {
+    return String(q.System || q.system || q.Chapter || q.chapter || '').trim();
+}
+
 function collectSystemTopics(systemName) {
     const norm = (v) => String(v || '').trim();
+    const knownSubjects = new Map(
+        Object.keys(subjectTree || {}).map(s => [norm(s).toLowerCase(), norm(s)])
+    );
     const topicMap = new Map(); // normalizedTopic -> { topic, subjects: Map<subjectName, { subject, count, paths }> }
+
+    const registerTopic = (topicRaw, subjectRaw, countVal, pth) => {
+        const topicName = norm(topicRaw);
+        const subjectName = norm(subjectRaw) || 'Uncategorized';
+        if (!topicName || countVal <= 0) return;
+
+        const key = topicName.toLowerCase();
+        if (!topicMap.has(key)) {
+            topicMap.set(key, { topic: topicName, subjects: new Map() });
+        }
+        const entry = topicMap.get(key);
+        if (!entry.subjects.has(subjectName)) {
+            entry.subjects.set(subjectName, { subject: subjectName, count: 0, paths: [] });
+        }
+        const subjEntry = entry.subjects.get(subjectName);
+        subjEntry.count += countVal;
+        subjEntry.paths.push([systemName, ...pth]);
+    };
 
     const walk = (node, pth) => {
         if (typeof node === 'number') {
-            const subjectName = pth[1] ? norm(pth[1]) : 'Uncategorized';
-            const topicName = pth[pth.length - 1] ? norm(pth[pth.length - 1]) : 'General';
-            const key = topicName.toLowerCase();
-
-            if (!topicMap.has(key)) {
-                topicMap.set(key, { topic: topicName, subjects: new Map() });
-            }
-            const entry = topicMap.get(key);
-            if (!entry.subjects.has(subjectName)) {
-                entry.subjects.set(subjectName, { subject: subjectName, count: 0, paths: [] });
-            }
-            const subjEntry = entry.subjects.get(subjectName);
-            subjEntry.count += node;
-            subjEntry.paths.push([systemName, ...pth]);
+            const matchedSubjSeg = pth.find(seg => knownSubjects.has(norm(seg).toLowerCase()));
+            const subjectName = matchedSubjSeg
+                ? knownSubjects.get(norm(matchedSubjSeg).toLowerCase())
+                : (pth[1] ? norm(pth[1]) : (pth[0] ? norm(pth[0]) : 'Uncategorized'));
+            const topicName = pth.length > 0 ? norm(pth[pth.length - 1]) : 'General';
+            registerTopic(topicName, subjectName, node, pth);
+            return;
+        }
+        if (Array.isArray(node)) {
+            const matchedSubjSeg = pth.find(seg => knownSubjects.has(norm(seg).toLowerCase()));
+            const subjectName = matchedSubjSeg
+                ? knownSubjects.get(norm(matchedSubjSeg).toLowerCase())
+                : (pth[0] ? norm(pth[0]) : 'Uncategorized');
+            node.forEach(t => registerTopic(t, subjectName, 1, [...pth, t]));
             return;
         }
         if (!node || typeof node !== 'object') return;
@@ -1246,22 +1376,38 @@ function collectSystemTopics(systemName) {
         selectedYears.size > 0;
 
     if (hasFilters && pool.length > 0) {
-        topicMap.forEach((entry) => {
-            entry.subjects.forEach((subjEntry) => {
-                subjEntry.count = pool.filter(q => {
-                    if (q.isBookQuestion) return false;
-                    if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return false;
-                    const qId = getQID(q);
-                    if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(qId)) return false;
-                    const qSys = norm(q.Chapter || q.chapter).toLowerCase();
-                    const qSubj = norm(q.Subject || q.subject).toLowerCase();
-                    const qTop = norm(q.Topic || q.topic).toLowerCase();
-                    return qSys === systemName.toLowerCase() &&
-                        qSubj === subjEntry.subject.toLowerCase() &&
-                        qTop === entry.topic.toLowerCase();
-                }).length;
-            });
+        const filteredTopicMap = new Map();
+        pool.forEach(q => {
+            if (q.isBookQuestion) return;
+            if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return;
+            const qId = getQID(q);
+            if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(qId)) return;
+
+            const qSys = getSystemField(q).toLowerCase();
+            if (qSys !== norm(systemName).toLowerCase()) return;
+
+            const qTop = norm(q.Topic || q.topic || q.Chapter || q.chapter || 'General');
+            const qSubj = norm(q.Subject || q.subject || 'Uncategorized');
+            const key = qTop.toLowerCase();
+
+            if (!filteredTopicMap.has(key)) {
+                filteredTopicMap.set(key, { topic: qTop, subjects: new Map() });
+            }
+            const fEntry = filteredTopicMap.get(key);
+            if (!fEntry.subjects.has(qSubj)) {
+                fEntry.subjects.set(qSubj, { subject: qSubj, count: 0, paths: [] });
+            }
+            fEntry.subjects.get(qSubj).count += 1;
         });
+
+        return Array.from(filteredTopicMap.values())
+            .map(entry => {
+                const activeSubjects = Array.from(entry.subjects.values()).filter(s => s.count > 0);
+                const totalCount = activeSubjects.reduce((sum, s) => sum + s.count, 0);
+                return { topic: entry.topic, totalCount, subjects: activeSubjects };
+            })
+            .filter(item => item.totalCount > 0)
+            .sort((a, b) => a.topic.localeCompare(b.topic));
     }
 
     return Array.from(topicMap.values())
@@ -1284,8 +1430,8 @@ async function startTopicAttempt(systemName, topicName, chosenSubject = null) {
         if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return false;
         const qId = getQID(q);
         if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(qId)) return false;
-        const qSys = norm(q.Chapter || q.chapter);
-        const qTop = norm(q.Topic || q.topic);
+const qSys = norm(getSystemField(q));
+        const qTop = norm(q.Topic || q.topic || q.Chapter || q.chapter);
         const qSubj = norm(q.Subject || q.subject || 'Uncategorized');
         if (qSys !== norm(systemName) || qTop !== norm(topicName)) return false;
         if (targetSubjects && !targetSubjects.some(s => norm(s) === qSubj)) return false;
@@ -1501,7 +1647,7 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
 
 function renderListItem(itemName, nextData, level, itemPath) {
     const qCount = getQuestionCount(currentView, itemPath);
-    const filtersActive = (unattemptedFilter && unattemptedFilter.checked) || (diffEasyFilter && diffEasyFilter.checked) || (diffMediumFilter && diffMediumFilter.checked) || (diffHardFilter && diffHardFilter.checked) || (yearFilter && yearFilter.value !== "");
+    const filtersActive = (unattemptedFilter && unattemptedFilter.checked) || (diffEasyFilter && diffEasyFilter.checked) || (diffMediumFilter && diffMediumFilter.checked) || (diffHardFilter && diffHardFilter.checked) || selectedYears.size > 0;
     if (qCount === 0 && filtersActive) return;
 
     const doneCount = getSolvedCount(currentView, itemPath);
@@ -3307,12 +3453,14 @@ window.syncUserProgress = function (updateObj) {
     updateDoc(doc(db, 'users', uid), updateObj).catch(err => { });
 };
 
+let hydrateSeq = 0;
 async function hydrateUserState(dbData) {
+    const seq = ++hydrateSeq;
     currentUserData = dbData;
     currentUserRole = dbData.role || 'STUDENT';
     isPremiumUser = false;
 
-    if (dbData.role === 'ADMIN' || dbData.role === 'MANAGEMENT') {
+if (dbData.role === 'ADMIN' || dbData.role === 'MANAGEMENT') {
         isPremiumUser = true;
         const queueStr = localStorage.getItem('edeetos_pending_edits');
         let pendingQueue = [];
@@ -3323,9 +3471,245 @@ async function hydrateUserState(dbData) {
         if (pendingQueue.length > 0 && btnPushEdits) {
             btnPushEdits.style.display = 'flex';
             if (pendingEditsCount) pendingEditsCount.textContent = pendingQueue.length;
+
             btnPushEdits.onclick = async () => {
-                alert("SECURITY WARNING: Direct GitHub edits from the client browser have been disabled to prevent XSS vulnerabilities and data loss. Please use your secure backend Admin Panel to push updates.");
-                btnPushEdits.style.display = 'none';
+                const roleCheck = (currentUserData?.role || '').toUpperCase();
+                if (roleCheck !== 'ADMIN' && roleCheck !== 'MANAGEMENT') return;
+
+                let queue = [];
+                try { queue = JSON.parse(localStorage.getItem('edeetos_pending_edits')) || []; } catch (e) { }
+                if (queue.length === 0) {
+                    btnPushEdits.style.display = 'none';
+                    return;
+                }
+
+                // Load GitHub config from Firestore (system_config/github) or prompt once & cache in sessionStorage
+                let ghOwner = sessionStorage.getItem('edeetos_gh_owner') || '';
+                let ghRepo = sessionStorage.getItem('edeetos_gh_repo') || '';
+                let ghBranch = sessionStorage.getItem('edeetos_gh_branch') || 'main';
+                let ghToken = sessionStorage.getItem('edeetos_gh_token') || '';
+
+                if (!ghOwner || !ghRepo || !ghToken) {
+                    try {
+                        const ghDoc = await getDoc(doc(db, 'system_config', 'github'));
+                        if (ghDoc.exists()) {
+                            const d = ghDoc.data();
+                            ghOwner = d.owner || ghOwner;
+                            ghRepo = d.repo || ghRepo;
+                            ghBranch = d.branch || ghBranch;
+                            ghToken = d.token || ghToken;
+                        }
+                    } catch (e) { }
+                }
+
+                if (!ghOwner) ghOwner = prompt('Enter GitHub Username / Owner:')?.trim() || '';
+                if (!ghRepo) ghRepo = prompt('Enter GitHub Repository Name:')?.trim() || '';
+                if (!ghToken) ghToken = prompt('Enter GitHub Personal Access Token (repo scope):')?.trim() || '';
+                if (!ghOwner || !ghRepo || !ghToken) return alert('GitHub credentials are required to push CSV updates.');
+
+                sessionStorage.setItem('edeetos_gh_owner', ghOwner);
+                sessionStorage.setItem('edeetos_gh_repo', ghRepo);
+                sessionStorage.setItem('edeetos_gh_branch', ghBranch);
+                sessionStorage.setItem('edeetos_gh_token', ghToken);
+
+                const originalHTML = btnPushEdits.innerHTML;
+                btnPushEdits.disabled = true;
+                btnPushEdits.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Pushing (${queue.length})...`;
+
+                // RFC-4180 compliant CSV parser & serializer (preserves newlines/quotes/commas in HTML fields)
+                const parseCSV = (text) => {
+                    const cleanText = text.replace(/^\uFEFF/, '');
+                    const rows = [];
+                    let row = [];
+                    let cur = '';
+                    let inQuotes = false;
+
+                    for (let i = 0; i < cleanText.length; i++) {
+                        const ch = cleanText[i];
+                        const next = cleanText[i + 1];
+                        if (inQuotes) {
+                            if (ch === '"' && next === '"') {
+                                cur += '"';
+                                i++;
+                            } else if (ch === '"') {
+                                inQuotes = false;
+                            } else {
+                                cur += ch;
+                            }
+                        } else {
+                            if (ch === '"') {
+                                inQuotes = true;
+                            } else if (ch === ',') {
+                                row.push(cur);
+                                cur = '';
+                            } else if (ch === '\r' && next === '\n') {
+                                row.push(cur);
+                                rows.push(row);
+                                row = [];
+                                cur = '';
+                                i++;
+                            } else if (ch === '\n' || ch === '\r') {
+                                row.push(cur);
+                                rows.push(row);
+                                row = [];
+                                cur = '';
+                            } else {
+                                cur += ch;
+                            }
+                        }
+                    }
+                    if (cur.length > 0 || row.length > 0) {
+                        row.push(cur);
+                        rows.push(row);
+                    }
+                    return rows.filter(r => !(r.length === 1 && r[0] === ''));
+                };
+
+                const serializeCSV = (rows) => {
+                    return '\uFEFF' + rows.map(r =>
+                        r.map(val => {
+                            const s = val == null ? '' : String(val);
+                            if (/[",\r\n]/.test(s)) {
+                                return `"${s.replace(/"/g, '""')}"`;
+                            }
+                            return s;
+                        }).join(',')
+                    ).join('\r\n') + '\r\n';
+                };
+
+                const utf8ToBase64 = (str) => {
+                    const bytes = new TextEncoder().encode(str);
+                    let bin = '';
+                    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                    return btoa(bin);
+                };
+
+                const base64ToUtf8 = (b64) => {
+                    const bin = atob(b64.replace(/\s+/g, ''));
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    return new TextDecoder('utf-8').decode(bytes);
+                };
+
+                try {
+                    // Group queued edits by target CSV file path
+                    const editsByFile = {};
+                    queue.forEach(item => {
+                        const folder = item.isBook ? 'Books' : 'Data';
+                        const filePath = `${folder}/${item.courseFile}.csv`;
+                        if (!editsByFile[filePath]) editsByFile[filePath] = [];
+                        editsByFile[filePath].push(item.row);
+                    });
+
+                    let updatedFilesCount = 0;
+                    let updatedRowsCount = 0;
+
+                    for (const [filePath, rowEdits] of Object.entries(editsByFile)) {
+                        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}/contents/${filePath}`;
+                        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch)}`, {
+                            headers: {
+                                'Authorization': `Bearer ${ghToken}`,
+                                'Accept': 'application/vnd.github+json'
+                            }
+                        });
+
+                        if (!getRes.ok) {
+                            const errBody = await getRes.json().catch(() => ({}));
+                            throw new Error(`Failed to fetch ${filePath}: ${errBody.message || getRes.status}`);
+                        }
+
+                        const fileMeta = await getRes.json();
+                        const csvText = base64ToUtf8(fileMeta.content);
+                        const parsedRows = parseCSV(csvText);
+                        if (parsedRows.length < 2) throw new Error(`${filePath} is empty or invalid.`);
+
+                        const headers = parsedRows[0];
+                        const normHeaderMap = {};
+                        headers.forEach((h, idx) => {
+                            normHeaderMap[h.trim().toLowerCase()] = idx;
+                        });
+
+                        const idColIdx = normHeaderMap['questionid'] ?? normHeaderMap['question id'] ?? normHeaderMap['id'];
+                        if (idColIdx === undefined) throw new Error(`QuestionID column not found in ${filePath}.`);
+
+                        // Map header aliases so every column in updatedRow writes to the exact CSV header
+                        const fieldAliases = {
+                            'questionid': ['questionid', 'question id', 'id'],
+                            'year': ['year'],
+                            'specialty': ['specialty', 'speciality', 'spec'],
+                            'exam': ['exam', 'exams'],
+                            'subject': ['subject'],
+                            'chapter': ['chapter'],
+                            'topic': ['topic'],
+                            'subtopic': ['subtopic', 'sub-topic', 'sub topic'],
+                            'sub-subtopic': ['sub-subtopic', 'subsubtopic', 'sub subtopic', 'sub_subtopic'],
+                            'question': ['question'],
+                            'optiona': ['optiona'],
+                            'optionb': ['optionb'],
+                            'optionc': ['optionc'],
+                            'optiond': ['optiond'],
+                            'optione': ['optione'],
+                            'correctanswer': ['correctanswer'],
+                            'explanation': ['explanation'],
+                            'hint': ['hint'],
+                            'difficulty': ['difficulty'],
+                            'point': ['point', 'points']
+                        };
+
+                        rowEdits.forEach(editedRow => {
+                            const targetQid = String(editedRow['QuestionID'] || '').trim().toUpperCase();
+                            if (!targetQid) return;
+
+                            const rowIdx = parsedRows.findIndex((r, idx) => idx > 0 && String(r[idColIdx] || '').trim().toUpperCase() === targetQid);
+                            if (rowIdx === -1) return;
+
+                            while (parsedRows[rowIdx].length < headers.length) parsedRows[rowIdx].push('');
+
+                            Object.entries(editedRow).forEach(([key, val]) => {
+                                const aliases = fieldAliases[key.trim().toLowerCase()] || [key.trim().toLowerCase()];
+                                for (const alias of aliases) {
+                                    if (normHeaderMap[alias] !== undefined) {
+                                        parsedRows[rowIdx][normHeaderMap[alias]] = val ?? '';
+                                        break;
+                                    }
+                                }
+                            });
+                            updatedRowsCount++;
+                        });
+
+                        const updatedCsvContent = serializeCSV(parsedRows);
+                        const putRes = await fetch(apiUrl, {
+                            method: 'PUT',
+                            headers: {
+                                'Authorization': `Bearer ${ghToken}`,
+                                'Accept': 'application/vnd.github+json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                message: `Update ${rowEdits.length} question(s) in ${filePath}`,
+                                content: utf8ToBase64(updatedCsvContent),
+                                sha: fileMeta.sha,
+                                branch: ghBranch
+                            })
+                        });
+
+                        if (!putRes.ok) {
+                            const errBody = await putRes.json().catch(() => ({}));
+                            throw new Error(`Failed to commit ${filePath}: ${errBody.message || putRes.status}`);
+                        }
+                        updatedFilesCount++;
+                    }
+
+                    localStorage.removeItem('edeetos_pending_edits');
+                    btnPushEdits.style.display = 'none';
+                    alert(`Successfully pushed ${updatedRowsCount} question edit(s) across ${updatedFilesCount} CSV file(s) to GitHub!`);
+                } catch (err) {
+                    console.error('GitHub CSV Push Error:', err);
+                    sessionStorage.removeItem('edeetos_gh_token');
+                    alert(`GitHub Push Failed: ${err.message}`);
+                    btnPushEdits.disabled = false;
+                    btnPushEdits.innerHTML = originalHTML;
+                }
             };
         }
     } else if (dbData.subscriptions && dbData.subscriptions[activeCourse]) {
@@ -3398,7 +3782,7 @@ async function hydrateUserState(dbData) {
     const bookAccuracy = uniqueBookAttempts.length > 0 ? Math.round((bookFirstTryCorrect.length / uniqueBookAttempts.length) * 100) : 0;
 
     viewSpecificStats.book = { solved: uniqueBookSolved, mistakes: bookAllMistakes, bookmarks: uniqueBookBookmarks, skipped: uniqueBookSkipped, accuracy: bookAccuracy };
-
+if (seq !== hydrateSeq) return;
     await loadDataAndBuildTree();
     restoreLastState();
     if (window.updateDashboardUI) window.updateDashboardUI();

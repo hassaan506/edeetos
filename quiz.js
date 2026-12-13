@@ -1024,7 +1024,7 @@ if (currentQCircle) {
             };
         }
 
-        if (editQBtn) {
+if (editQBtn) {
             editQBtn.onclick = () => {
                 const roleCheck = (currentUserData?.role || 'STUDENT').toUpperCase();
                 if (roleCheck !== 'ADMIN' && roleCheck !== 'MANAGEMENT') return;
@@ -1046,7 +1046,7 @@ if (currentQCircle) {
 
                 document.getElementById('edit-q-id').value = currentQuestionData.originalNumber || currentQuestionData.id || currentQuestionData.QuestionID || "";
                 quillQuestion.root.innerHTML = currentQuestionData.text || currentQuestionData.question || "";
-document.getElementById('edit-q-subject').value = currentQuestionData.Subject || currentQuestionData.subject || "";
+                document.getElementById('edit-q-subject').value = currentQuestionData.Subject || currentQuestionData.subject || "";
                 document.getElementById('edit-q-chapter').value = currentQuestionData.Chapter || currentQuestionData.chapter || "";
                 document.getElementById('edit-q-topic').value = currentQuestionData.Topic || currentQuestionData.topic || "";
                 document.getElementById('edit-q-subtopic').value = currentQuestionData.Subtopic || currentQuestionData.subtopic || "";
@@ -1060,7 +1060,7 @@ document.getElementById('edit-q-subject').value = currentQuestionData.Subject ||
                 const editSpecEl = document.getElementById('edit-q-specialty');
                 if (editSpecEl) editSpecEl.value = Array.isArray(specVal) ? specVal.join(', ') : specVal;
                 
-				const examVal = currentQuestionData.Exam || currentQuestionData.exams || currentQuestionData.exam || "";
+                const examVal = currentQuestionData.Exam || currentQuestionData.exams || currentQuestionData.exam || "";
                 document.getElementById('edit-q-exam').value = Array.isArray(examVal) ? examVal.join(', ') : examVal;
                 
                 const editPointEl = document.getElementById('edit-q-point');
@@ -1072,49 +1072,56 @@ document.getElementById('edit-q-subject').value = currentQuestionData.Subject ||
                 const optsContainer = document.getElementById('edit-options-container');
                 optsContainer.innerHTML = '';
                 const templateEditOption = document.getElementById('template-edit-option');
-                
-                if (currentQuestionData.options && Array.isArray(currentQuestionData.options)) {
-                    currentQuestionData.options.forEach((opt, idx) => {
-                        const letter = String.fromCharCode(65 + idx);
-                        const clone = templateEditOption.content.cloneNode(true);
-                        
-                        const radio = clone.querySelector('.edit-radio');
-                        radio.value = idx;
-                        radio.checked = opt.isCorrect;
-                        
-                        const label = clone.querySelector('.edit-letter');
-                        label.textContent = `${letter})`;
-                        
-                        const textInput = clone.querySelector('.edit-text-input');
-                        textInput.id = `edit-opt-${idx}`;
-                        textInput.value = opt.text;
-                        
-                        const injectBtns = clone.querySelectorAll('.tag-inject-btn');
-                        injectBtns.forEach(btn => {
-                            btn.setAttribute('data-target', `edit-opt-${idx}`);
-                            btn.onclick = (e) => {
-                                e.preventDefault();
-                                const tag = btn.getAttribute('data-tag');
-                                const input = document.getElementById(`edit-opt-${idx}`);
-                                const start = input.selectionStart;
-                                const end = input.selectionEnd;
-                                const val = input.value;
-                                
-                                if (tag === 'br') {
-                                    input.value = val.slice(0, start) + '<br>' + val.slice(end);
-                                    input.setSelectionRange(start + 4, start + 4);
-                                } else {
-                                    const selected = val.slice(start, end);
-                                    input.value = val.slice(0, start) + `<${tag}>${selected}</${tag}>` + val.slice(end);
-                                    input.setSelectionRange(start + tag.length + 2, end + tag.length + 2);
-                                }
-                                input.focus();
-                            };
-                        });
-                        
-                        optsContainer.appendChild(clone);
+
+                const letters = ['A', 'B', 'C', 'D', 'E'];
+                const optByLetter = {};
+                if (Array.isArray(currentQuestionData.options)) {
+                    currentQuestionData.options.forEach((opt, i) => {
+                        const l = (opt.letter || letters[i] || '').toUpperCase();
+                        if (l) optByLetter[l] = opt;
                     });
                 }
+
+                letters.forEach((letter, idx) => {
+                    const existingOpt = optByLetter[letter];
+                    const clone = templateEditOption.content.cloneNode(true);
+                    
+                    const radio = clone.querySelector('.edit-radio');
+                    radio.value = letter;
+                    radio.checked = existingOpt ? !!existingOpt.isCorrect : false;
+                    
+                    const label = clone.querySelector('.edit-letter');
+                    label.textContent = `${letter})`;
+                    
+                    const textInput = clone.querySelector('.edit-text-input');
+                    textInput.id = `edit-opt-${letter}`;
+                    textInput.value = existingOpt ? existingOpt.text : "";
+                    
+                    const injectBtns = clone.querySelectorAll('.tag-inject-btn');
+                    injectBtns.forEach(btn => {
+                        btn.setAttribute('data-target', `edit-opt-${letter}`);
+                        btn.onclick = (e) => {
+                            e.preventDefault();
+                            const tag = btn.getAttribute('data-tag');
+                            const input = document.getElementById(`edit-opt-${letter}`);
+                            const start = input.selectionStart;
+                            const end = input.selectionEnd;
+                            const val = input.value;
+                            
+                            if (tag === 'br') {
+                                input.value = val.slice(0, start) + '<br>' + val.slice(end);
+                                input.setSelectionRange(start + 4, start + 4);
+                            } else {
+                                const selected = val.slice(start, end);
+                                input.value = val.slice(0, start) + `<${tag}>${selected}</${tag}>` + val.slice(end);
+                                input.setSelectionRange(start + tag.length + 2, end + tag.length + 2);
+                            }
+                            input.focus();
+                        };
+                    });
+                    
+                    optsContainer.appendChild(clone);
+                });
 
                 adminEditModal.classList.remove('hidden');
                 adminEditModal.classList.add('show');
@@ -1130,12 +1137,12 @@ document.getElementById('edit-q-subject').value = currentQuestionData.Subject ||
 
         if (btnSaveGithub) {
             btnSaveGithub.onclick = () => {
+                const roleCheck = (currentUserData?.role || 'STUDENT').toUpperCase();
+                if (roleCheck !== 'ADMIN' && roleCheck !== 'MANAGEMENT') return;
+
                 const targetId = document.getElementById('edit-q-id').value;
-                const radioElements = document.querySelectorAll('input[name="edit-correct-opt"]');
-                let correctLetter = "A";
-                radioElements.forEach((radio, index) => {
-                    if (radio.checked) correctLetter = String.fromCharCode(65 + index);
-                });
+                const checkedRadio = document.querySelector('input[name="edit-correct-opt"]:checked');
+                const correctLetter = checkedRadio ? checkedRadio.value : "A";
 
                 const unescapeHTML = (str) => {
                     let html = str.replace(/&lt;(\/?(h[1-6]|p|strong|em|sub|sup|br|div|span|ul|li|ol|b|i|u)(?:\s+[^&>]+)?)\&gt;/gi, '<$1>');
@@ -1148,23 +1155,29 @@ document.getElementById('edit-q-subject').value = currentQuestionData.Subject ||
 
                 const specFallback = Array.isArray(currentQuestionData.Specialty || currentQuestionData.specialty || "") ? (currentQuestionData.Specialty || currentQuestionData.specialty).join(', ') : (currentQuestionData.Specialty || currentQuestionData.specialty || "");
 
+                const optA = document.getElementById('edit-opt-A')?.value.trim() || "";
+                const optB = document.getElementById('edit-opt-B')?.value.trim() || "";
+                const optC = document.getElementById('edit-opt-C')?.value.trim() || "";
+                const optD = document.getElementById('edit-opt-D')?.value.trim() || "";
+                const optE = document.getElementById('edit-opt-E')?.value.trim() || "";
+
                 const updatedRow = {
                     "QuestionID": targetId,
                     "Year": document.getElementById('edit-q-year').value.trim(),
                     "Specialty": document.getElementById('edit-q-specialty') ? document.getElementById('edit-q-specialty').value.trim() : specFallback,
                     "Exam": document.getElementById('edit-q-exam').value.trim(),
-"Subject": document.getElementById('edit-q-subject').value.trim(),
+                    "Subject": document.getElementById('edit-q-subject').value.trim(),
                     "Chapter": document.getElementById('edit-q-chapter').value.trim(),
                     "Topic": document.getElementById('edit-q-topic').value.trim(),
                     "Subtopic": document.getElementById('edit-q-subtopic').value.trim(),
                     "Sub-subtopic": document.getElementById('edit-q-subsubtopic').value.trim(),
                     "Question": questionHTML,
-                    "OptionA": document.getElementById('edit-opt-0')?.value.trim() || "",
-                    "OptionB": document.getElementById('edit-opt-1')?.value.trim() || "",
-                    "OptionC": document.getElementById('edit-opt-2')?.value.trim() || "",
-                    "OptionD": document.getElementById('edit-opt-3')?.value.trim() || "",
-                    "OptionE": document.getElementById('edit-opt-4')?.value.trim() || "",
-					"CorrectAnswer": correctLetter,
+                    "OptionA": optA,
+                    "OptionB": optB,
+                    "OptionC": optC,
+                    "OptionD": optD,
+                    "OptionE": optE,
+                    "CorrectAnswer": correctLetter,
                     "Explanation": explanationHTML,
                     "Hint": hintHTML,
                     "Difficulty": document.getElementById('edit-q-diff').value,
@@ -1188,23 +1201,30 @@ document.getElementById('edit-q-subject').value = currentQuestionData.Subject ||
                 currentQuestionData.text = updatedRow["Question"];
                 currentQuestionData.explanation = updatedRow["Explanation"];
                 currentQuestionData.hint = updatedRow["Hint"];
-currentQuestionData.Subject = updatedRow["Subject"];
+                currentQuestionData.Subject = updatedRow["Subject"];
                 currentQuestionData.Chapter = updatedRow["Chapter"];
                 currentQuestionData.Topic = updatedRow["Topic"];
                 currentQuestionData.Subtopic = updatedRow["Subtopic"];
                 currentQuestionData.SubSubtopic = updatedRow["Sub-subtopic"];
                 currentQuestionData['Sub-subtopic'] = updatedRow["Sub-subtopic"];
                 currentQuestionData.Specialty = updatedRow["Specialty"] ? updatedRow["Specialty"].split(',').map(s => s.trim()) : [];
-				currentQuestionData.Difficulty = updatedRow["Difficulty"];
+                currentQuestionData.Difficulty = updatedRow["Difficulty"];
                 currentQuestionData.Year = updatedRow["Year"] ? updatedRow["Year"].split(',').map(y => y.trim()) : [];
                 currentQuestionData.Exam = updatedRow["Exam"] ? updatedRow["Exam"].split(',').map(e => e.trim()) : [];
                 currentQuestionData.Point = updatedRow["Point"];
-                
-                questionTextEl.innerHTML = currentQuestionData.text;
-                explanationText.innerHTML = currentQuestionData.explanation;
+
+                const rebuiltOptions = [];
+                [['A', optA], ['B', optB], ['C', optC], ['D', optD], ['E', optE]].forEach(([ltr, txt]) => {
+                    if (txt !== '') {
+                        rebuiltOptions.push({ text: txt, isCorrect: correctLetter === ltr, letter: ltr });
+                    }
+                });
+                currentQuestionData.options = rebuiltOptions;
+                currentQuestionData.hasShuffled = true;
 
                 adminEditModal.classList.remove('show');
                 setTimeout(() => adminEditModal.classList.add('hidden'), 300);
+                loadQuestion(currentIndex);
             };
         }
 
