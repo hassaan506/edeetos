@@ -79,7 +79,8 @@ let examTree = {};
 let allQuestions = [];
 let globalMetadata = [];
 let currentView = "subject";
-let systemViewMode = "subject"; 
+let systemViewMode = "subject";
+let bookSubjectViewMode = "chapter"; // chapter | topic | subtopic | subsubtopic | point
 let currentMode = "practice";
 let selectedCart = new Set();
 let popupHistory = [];
@@ -1544,7 +1545,8 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
     if (popupOverlay) popupOverlay.style.display = 'flex';
     if (popupBack) popupBack.style.display = popupHistory.length > 1 ? 'inline-block' : 'none';
 
-    const isSystemRoot = currentView === 'system' && level === 'Level1' && pathArr.length === 1 && !isGlobalPopupActive;
+const isSystemRoot = currentView === 'system' && level === 'Level1' && pathArr.length === 1 && !isGlobalPopupActive;
+    const isBookSubjectRoot = currentView === 'book' && pathArr.length === 1 && !isGlobalPopupActive && Array.isArray(activeCustomPool) && activeCustomPool.length > 0;
 
     if (isSystemRoot && popupList) {
         const toggleWrap = document.createElement('div');
@@ -1568,8 +1570,42 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
         popupList.appendChild(toggleWrap);
     }
 
+    if (isBookSubjectRoot && popupList) {
+        const views = [
+            { id: 'chapter', label: 'Chapter' },
+            { id: 'topic', label: 'Topic' },
+            { id: 'subtopic', label: 'Subtopic' },
+            { id: 'subsubtopic', label: 'Sub-subtopic' },
+            { id: 'point', label: 'Point' }
+        ];
+
+        const bar = document.createElement('div');
+        bar.style.display = 'flex';
+        bar.style.flexWrap = 'wrap';
+        bar.style.gap = '8px';
+        bar.style.marginBottom = '12px';
+        bar.style.gridColumn = '1 / -1';
+
+        views.forEach(v => {
+            const btn = document.createElement('button');
+            btn.className = bookSubjectViewMode === v.id ? 'btn-solid' : 'btn-outline';
+            btn.style.padding = '0.45rem 0.9rem';
+            btn.style.fontSize = '0.85rem';
+            btn.textContent = v.label;
+            btn.onclick = () => {
+                if (bookSubjectViewMode === v.id) return;
+                bookSubjectViewMode = v.id;
+                popupHistory.pop();
+                openPopup(title, dataObj, level, pathArr, false);
+            };
+            bar.appendChild(btn);
+        });
+
+        popupList.appendChild(bar);
+    }
+
     const tplSelectAll = document.getElementById('tpl-popup-select-all');
-    if (tplSelectAll && popupList && !(isSystemRoot && systemViewMode === 'topic')) {
+    if (tplSelectAll && popupList && !(isSystemRoot && systemViewMode === 'topic') && !(isBookSubjectRoot && bookSubjectViewMode !== 'chapter')) {
         const clone = tplSelectAll.content.cloneNode(true);
         clone.querySelector('.popup-select-title').textContent = `Select Full ${title}`;
         const selectBtn = clone.querySelector('.popup-select-btn');
@@ -1589,6 +1625,97 @@ function openPopup(title, dataObj, level, pathArr, isBackNav = false) {
 
     if (isSystemRoot && systemViewMode === 'topic') {
         renderSystemTopicView(pathArr[0]);
+        return;
+    }
+
+    if (isBookSubjectRoot && bookSubjectViewMode !== 'chapter') {
+        const norm = (val) => String(val || '').trim().toLowerCase();
+        const subjectName = pathArr[0];
+        const getField = (q) => {
+            if (bookSubjectViewMode === 'topic') return String(q.Topic || q.topic || 'General').trim() || 'General';
+            if (bookSubjectViewMode === 'subtopic') return String(q.Subtopic || q.subtopic || 'General').trim() || 'General';
+            if (bookSubjectViewMode === 'subsubtopic') return String(q['Sub-subtopic'] || q.SubSubtopic || q.subsubtopic || 'General').trim() || 'General';
+            if (bookSubjectViewMode === 'point') return String(q.Point || q.point || q.Points || 'General').trim() || 'General';
+            return 'General';
+        };
+
+        const groups = new Map();
+        activeCustomPool.forEach(q => {
+            if (norm(q.Subject || q.subject || 'Uncategorized') !== norm(subjectName)) return;
+            if (!passesDifficultyFilter(q) || !passesYearFilter(q)) return;
+            if (unattemptedFilter && unattemptedFilter.checked && window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))) return;
+
+            const key = getField(q);
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(q);
+        });
+
+        const sortedKeys = Array.from(groups.keys()).sort((a, b) => a.localeCompare(b));
+        if (sortedKeys.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'list-item';
+            empty.textContent = 'No items match the current filters in this subject.';
+            popupList.appendChild(empty);
+            return;
+        }
+
+        sortedKeys.forEach(label => {
+            const qList = groups.get(label);
+            const doneCount = qList.filter(q => window.fastAttemptedSet && window.fastAttemptedSet.has(getQID(q))).length;
+            const percent = qList.length > 0 ? Math.round((doneCount / qList.length) * 100) : 0;
+
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'list-item';
+
+            const header = document.createElement('div');
+            header.className = 'card-header-flex align-center m-0';
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'list-item-title';
+            titleSpan.innerHTML = `<span class="item-name"></span>`;
+            titleSpan.querySelector('.item-name').textContent = label;
+
+            const rightWrap = document.createElement('div');
+            rightWrap.className = 'flex-center-gap8';
+
+            const badge = document.createElement('span');
+            badge.className = 'badge gray-badge';
+            badge.textContent = currentMode === 'exam' ? `${qList.length} Qs` : `${doneCount} / ${qList.length}`;
+            rightWrap.appendChild(badge);
+
+            const startBtn = document.createElement('button');
+            startBtn.className = 'instant-start-btn btn-solid';
+            startBtn.textContent = currentMode === 'exam' ? 'Exam' : 'Start';
+            startBtn.onclick = async (e) => {
+                e.stopPropagation();
+                let finalPool = [...qList];
+                const qCountVal = parseInt(document.getElementById('exam-q-count')?.value);
+                if (qCountVal && qCountVal > 0 && qCountVal < finalPool.length) {
+                    finalPool = finalPool.sort(() => 0.5 - Math.random()).slice(0, qCountVal);
+                }
+                const timerVal = currentMode === 'exam' ? (parseInt(document.getElementById('exam-timer')?.value) || 30) : 0;
+                const hydrated = await hydrateQuestions(finalPool);
+                launchQuiz(hydrated, currentMode, timerVal, `${subjectName} - ${label}`);
+            };
+            rightWrap.appendChild(startBtn);
+
+            header.appendChild(titleSpan);
+            header.appendChild(rightWrap);
+            itemDiv.appendChild(header);
+
+            if (currentMode !== 'exam') {
+                const progCont = document.createElement('div');
+                progCont.className = 'progress-container';
+                const progFill = document.createElement('div');
+                progFill.className = 'progress-bar-fill';
+                progFill.style.width = `${percent}%`;
+                progCont.appendChild(progFill);
+                itemDiv.appendChild(progCont);
+            }
+
+            itemDiv.onclick = () => startBtn.click();
+            popupList.appendChild(itemDiv);
+        });
         return;
     }
 

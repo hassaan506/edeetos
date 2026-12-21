@@ -873,6 +873,14 @@ function renderRecentExams(combinedHistory) {
     });
 }
 
+function getLocalTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
 function syncDailyGoalWidget() {
     const goalInput = document.getElementById('daily-goal-input');
     const labelEl = document.getElementById('daily-goal-label');
@@ -881,11 +889,14 @@ function syncDailyGoalWidget() {
     const statusEl = document.getElementById('daily-goal-status');
     if (!goalInput) return;
 
-    const todayKey = new Date().toISOString().slice(0, 10);
+    // Wait until BOTH MCQs and Flashcards have loaded so the baseline isn't skewed
+    if (!lastTelemetrySnapshot || !lastFlashcardSnapshot) return;
+
+    const todayKey = getLocalTodayKey();
     const savedGoal = parseInt(localStorage.getItem('edeetos_daily_goal') || '50', 10);
     goalInput.value = isNaN(savedGoal) ? 50 : savedGoal;
 
-    const totalNow = (lastTelemetrySnapshot?.totalMcqsSolved || 0) + (lastFlashcardSnapshot?.grandCompleted || 0);
+    const totalNow = (lastTelemetrySnapshot.totalMcqsSolved || 0) + (lastFlashcardSnapshot.grandCompleted || 0);
     const baselineKey = `edeetos_daily_baseline_${todayKey}`;
     let baseline = parseInt(localStorage.getItem(baselineKey), 10);
 
@@ -1030,7 +1041,7 @@ if (dailyGoalInput) {
 }
 
 document.getElementById('btn-reset-daily')?.addEventListener('click', () => {
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const todayKey = getLocalTodayKey();
     const totalNow = (lastTelemetrySnapshot?.totalMcqsSolved || 0) + (lastFlashcardSnapshot?.grandCompleted || 0);
     localStorage.setItem(`edeetos_daily_baseline_${todayKey}`, String(totalNow));
     syncDailyGoalWidget();
