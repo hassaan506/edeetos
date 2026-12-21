@@ -1304,16 +1304,30 @@ async function toggleBookmarkInFirebase(questionId, isBookmarking, folderName = 
     if (!user) return; 
     
     const rootKey = isBookSession() ? "books" : (localStorage.getItem('edeetos_active_course') || 'fcps_part1');
+    const docRef = doc(db, "users", user.uid, rootKey, "bookmarks");
+    const qId = String(questionId);
+
     try {
         if (isBookmarking) {
-            await setDoc(doc(db, "users", user.uid, rootKey, "bookmarks"), { list: arrayUnion(questionId), [`folders.${questionId}`]: folderName || "For Revision" }, { merge: true });
+            await setDoc(
+                docRef,
+                {
+                    list: arrayUnion(qId),
+                    folders: { [qId]: folderName || "For Revision" }
+                },
+                { merge: true }
+            );
         } else {
-            await updateDoc(doc(db, "users", user.uid, rootKey, "bookmarks"), { list: arrayRemove(questionId), [`folders.${questionId}`]: deleteField() });
+            await updateDoc(docRef, {
+                list: arrayRemove(qId),
+                [`folders.${qId}`]: deleteField()
+            });
         }
     } catch (error) {
-        if (isBookmarking) await setDoc(doc(db, "users", user.uid, rootKey, "bookmarks"), { list: arrayUnion(questionId), folders: { [questionId]: folderName || "For Revision" } }, { merge: true });
+        console.error("Failed to save bookmark:", error);
     }
 }
+
 
 async function saveNoteToFirebase(questionId, noteText) {
     if (localStorage.getItem('edeetos_guest_mode') === 'true') return;
