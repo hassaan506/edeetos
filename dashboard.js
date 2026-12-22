@@ -1046,7 +1046,7 @@ if (dailyGoalInput) {
     dailyGoalInput.addEventListener('change', () => {
         let val = parseInt(dailyGoalInput.value, 10);
         if (isNaN(val) || val < 5) val = 5;
-        if (val > 500) val = 500;
+        if (val > 9999) val = 9999;
         dailyGoalInput.value = val;
         localStorage.setItem('edeetos_daily_goal', String(val));
         syncDailyGoalWidget();
