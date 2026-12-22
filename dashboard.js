@@ -35,18 +35,31 @@ const BOOK_KEYS = [
 ];
 
 const CORE_FC_SYSTEMS = [
-    { id: 'Cardiovascular System', title: 'Cardio' },
-    { id: 'Respiratory System', title: 'Resp' },
-    { id: 'Gastrointestinal System', title: 'GI' },
-    { id: 'Neurology System', title: 'Neuro' },
-    { id: 'Renal System', title: 'Renal' },
-    { id: 'Endocrine System', title: 'Endo' },
-    { id: 'Reproductive System', title: 'Repro' },
-    { id: 'Musculoskeletal System', title: 'MSK' },
-    { id: 'Hematology System', title: 'Heme' },
-    { id: 'Psychiatry System', title: 'Psych' },
-    { id: 'Dermatology System', title: 'Derm' },
-    { id: 'General Surgery', title: 'Surgery' }
+    // Organ Systems
+    { id: 'Cardiovascular System', title: 'Cardio', coreFile: 'Cardiovascular System', ankiFile: 'Cardiovascular System Anki' },
+    { id: 'Respiratory System', title: 'Resp', coreFile: 'Respiratory System', ankiFile: 'Respiratory System Anki' },
+    { id: 'Gastrointestinal System', title: 'GI', coreFile: 'Gastrointestinal System', ankiFile: 'Gastrointestinal System Anki' },
+    { id: 'hepatopancreaticobiliary System', title: 'HPB', coreFile: 'hepatopancreaticobiliary System', ankiFile: null },
+    { id: 'Renal System', title: 'Renal', coreFile: 'Renal System', ankiFile: 'Renal System Anki' },
+    { id: 'Endocrine System', title: 'Endo', coreFile: 'Endocrine System', ankiFile: 'Endocrine System Anki' },
+    { id: 'Reproductive System', title: 'Repro', coreFile: null, ankiFile: 'Reproductive System Anki' },
+    { id: 'Musculoskeletal System', title: 'MSK', coreFile: 'Musculoskeletal System', ankiFile: 'Musculoskeletal System Anki' },
+    { id: 'Nervous System', title: 'Neuro', coreFile: 'Nervous System', ankiFile: 'Nervous System Anki' },
+    { id: 'Hematological System', title: 'Heme', coreFile: 'Hematological System', ankiFile: 'Hematological System Anki' },
+    { id: 'General Psychiatry', title: 'Psych', coreFile: null, ankiFile: 'General Psychiatry Anki' },
+
+    // Basic Sciences & General Foundations
+    { id: 'Gross Anatomy', title: 'Anatomy', coreFile: 'Gross Anatomy', ankiFile: null },
+    { id: 'Biochemistry', title: 'Biochem', coreFile: 'Biochemistry', ankiFile: 'General Biochemistry Anki' },
+    { id: 'General Embryology', title: 'Embryo', coreFile: 'General Embryology', ankiFile: null },
+    { id: 'General Histology', title: 'Histo', coreFile: 'General Histology', ankiFile: null },
+    { id: 'General Physiology', title: 'Physio', coreFile: 'General Physiology', ankiFile: null },
+    { id: 'General Pathology', title: 'Patho', coreFile: 'General Pathology', ankiFile: 'General Pathology Anki' },
+    { id: 'General Pharmacology', title: 'Pharma', coreFile: 'General Pharmacology', ankiFile: 'General Pharmacology Anki' },
+    { id: 'General Microbiology', title: 'Micro', coreFile: 'General Microbiology', ankiFile: 'General Microbiology Anki' },
+    { id: 'General Immunology', title: 'Immuno', coreFile: 'General Immunology', ankiFile: 'General Immunology Anki' },
+    { id: 'General Oncology', title: 'Onco', coreFile: 'General Oncology', ankiFile: null },
+    { id: 'Public Health Science', title: 'Pub Health', coreFile: 'Public Health Science', ankiFile: 'Public Health Sciences Anki' }
 ];
 
 const TROPHY_TIERS = [
@@ -672,14 +685,14 @@ async function loadFlashcardAnalytics(uid = null) {
     let grandCompleted = 0;
     let activeSystems = 0;
 
-    await Promise.all(CORE_FC_SYSTEMS.map(async (sys) => {
+await Promise.all(CORE_FC_SYSTEMS.map(async (sys) => {
         let sysTotal = 0;
         let sysDone = 0;
-        const suffixes = ['', ' Anki'];
+        const filesToFetch = [sys.coreFile, sys.ankiFile].filter(Boolean);
 
-        await Promise.all(suffixes.map(async (suffix) => {
+        await Promise.all(filesToFetch.map(async (fileName) => {
             try {
-                const res = await fetch(`Flashcards/${sys.id}${suffix}.json`);
+                const res = await fetch(`Flashcards/${fileName}.json`);
                 if (!res.ok) return;
                 const cards = await res.json();
                 if (!Array.isArray(cards)) return;

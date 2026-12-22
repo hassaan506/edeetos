@@ -71,20 +71,38 @@ const prevBtn = document.getElementById('btn-prev-card');
 const backBtn = document.getElementById('btn-back');
 const centerActions = document.getElementById('fc-center-actions');
 
+// Mapped directly to your exact JSON filenames in Flashcards/
 const coreSystems = [
-    { id: 'Cardiovascular System', title: 'Cardiovascular' },
-    { id: 'Respiratory System', title: 'Respiratory' },
-    { id: 'Gastrointestinal System', title: 'Gastrointestinal' },
-    { id: 'Neurology System', title: 'Neurology' },
-    { id: 'Renal System', title: 'Renal' },
-    { id: 'Endocrine System', title: 'Endocrinology' },
-    { id: 'Reproductive System', title: 'Reproductive' },
-    { id: 'Musculoskeletal System', title: 'Musculoskeletal' },
-    { id: 'Hematology System', title: 'Hematology' },
-    { id: 'Psychiatry System', title: 'Psychiatry' },
-    { id: 'Dermatology System', title: 'Dermatology' },
-    { id: 'General Surgery', title: 'General Surgery' }
+    // Organ Systems
+    { id: 'Cardiovascular System', title: 'Cardiovascular', coreFile: 'Cardiovascular System', ankiFile: 'Cardiovascular System Anki' },
+    { id: 'Respiratory System', title: 'Respiratory', coreFile: 'Respiratory System', ankiFile: 'Respiratory System Anki' },
+    { id: 'Gastrointestinal System', title: 'Gastrointestinal', coreFile: 'Gastrointestinal System', ankiFile: 'Gastrointestinal System Anki' },
+    { id: 'hepatopancreaticobiliary System', title: 'Hepatopancreaticobiliary', coreFile: 'hepatopancreaticobiliary System', ankiFile: null },
+    { id: 'Renal System', title: 'Renal', coreFile: 'Renal System', ankiFile: 'Renal System Anki' },
+    { id: 'Endocrine System', title: 'Endocrinology', coreFile: 'Endocrine System', ankiFile: 'Endocrine System Anki' },
+    { id: 'Reproductive System', title: 'Reproductive', coreFile: null, ankiFile: 'Reproductive System Anki' },
+    { id: 'Musculoskeletal System', title: 'Musculoskeletal', coreFile: 'Musculoskeletal System', ankiFile: 'Musculoskeletal System Anki' },
+    { id: 'Nervous System', title: 'Nervous System', coreFile: 'Nervous System', ankiFile: 'Nervous System Anki' },
+    { id: 'Hematological System', title: 'Hematology', coreFile: 'Hematological System', ankiFile: 'Hematological System Anki' },
+    { id: 'General Psychiatry', title: 'Psychiatry', coreFile: null, ankiFile: 'General Psychiatry Anki' },
+
+    // Basic Sciences & General Foundations
+    { id: 'Gross Anatomy', title: 'Gross Anatomy', coreFile: 'Gross Anatomy', ankiFile: null },
+    { id: 'Biochemistry', title: 'Biochemistry', coreFile: 'Biochemistry', ankiFile: 'General Biochemistry Anki' },
+    { id: 'General Embryology', title: 'Embryology', coreFile: 'General Embryology', ankiFile: null },
+    { id: 'General Histology', title: 'Histology', coreFile: 'General Histology', ankiFile: null },
+    { id: 'General Physiology', title: 'Physiology', coreFile: 'General Physiology', ankiFile: null },
+    { id: 'General Pathology', title: 'Pathology', coreFile: 'General Pathology', ankiFile: 'General Pathology Anki' },
+    { id: 'General Pharmacology', title: 'Pharmacology', coreFile: 'General Pharmacology', ankiFile: 'General Pharmacology Anki' },
+    { id: 'General Microbiology', title: 'Microbiology', coreFile: 'General Microbiology', ankiFile: 'General Microbiology Anki' },
+    { id: 'General Immunology', title: 'Immunology', coreFile: 'General Immunology', ankiFile: 'General Immunology Anki' },
+    { id: 'General Oncology', title: 'Oncology', coreFile: 'General Oncology', ankiFile: null },
+    { id: 'Public Health Science', title: 'Public Health Sciences', coreFile: 'Public Health Science', ankiFile: 'Public Health Sciences Anki' }
 ];
+
+function getSystemConfig(sysId) {
+    return coreSystems.find(s => s.id === sysId) || null;
+}
 
 deckGrid.onmousemove = e => {
     for (const card of document.getElementsByClassName("bento-card")) {
@@ -115,7 +133,6 @@ async function loadUserProgress(user) {
         attemptedCards = merged;
         localStorage.setItem(userStorageKey, JSON.stringify(attemptedCards));
 
-        // If local had progress not yet in Firestore, push it up
         const hasUnsyncedLocal = Object.keys(merged).some(id => !cloudAttempts[id]);
         if (hasUnsyncedLocal) {
             await setDoc(progressRef, {
@@ -137,18 +154,22 @@ function tagCards(cards, isAnki) {
 async function prefetchAllDecks() {
     const fetchPromises = [];
     coreSystems.forEach(sys => {
-        fetchPromises.push(
-            fetch(`Flashcards/${sys.id}.json`)
-                .then(res => res.ok ? res.json() : null)
-                .then(data => { if (data) deckCache[sys.id] = tagCards(data, false); })
-                .catch(() => {})
-        );
-        fetchPromises.push(
-            fetch(`Flashcards/${sys.id} Anki.json`)
-                .then(res => res.ok ? res.json() : null)
-                .then(data => { if (data) deckCache[`${sys.id} Anki`] = tagCards(data, true); })
-                .catch(() => {})
-        );
+        if (sys.coreFile) {
+            fetchPromises.push(
+                fetch(`Flashcards/${sys.coreFile}.json`)
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => { if (data) deckCache[sys.coreFile] = tagCards(data, false); })
+                    .catch(() => {})
+            );
+        }
+        if (sys.ankiFile) {
+            fetchPromises.push(
+                fetch(`Flashcards/${sys.ankiFile}.json`)
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => { if (data) deckCache[sys.ankiFile] = tagCards(data, true); })
+                    .catch(() => {})
+            );
+        }
     });
     await Promise.all(fetchPromises);
     buildSystemSelection();
@@ -334,19 +355,18 @@ function buildSystemSelection() {
     document.body.classList.remove('training-active');
 
     document.getElementById('selection-title').textContent = "Select a System";
-    document.getElementById('selection-subtitle').textContent = "Choose a medical system to begin reviewing.";
+    document.getElementById('selection-subtitle').textContent = "Choose a medical system or subject to begin reviewing.";
     backBtn.style.display = 'none';
     hideQuickStudyBar();
     deckGrid.innerHTML = '';
 
     coreSystems.forEach(system => {
         let totalQs = 0; let attemptedQs = 0; let loadedDecks = 0;
-        ['', ' Anki'].forEach(suffix => {
-            const deckId = system.id + suffix;
-            if (deckCache[deckId]) {
+        [system.coreFile, system.ankiFile].forEach(fileName => {
+            if (fileName && deckCache[fileName]) {
                 loadedDecks++;
-                totalQs += deckCache[deckId].length;
-                attemptedQs += deckCache[deckId].filter(c => attemptedCards[getCardId(c)]).length;
+                totalQs += deckCache[fileName].length;
+                attemptedQs += deckCache[fileName].filter(c => attemptedCards[getCardId(c)]).length;
             }
         });
         let percent = totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
@@ -374,14 +394,18 @@ function buildSourceSelection(sysId, sysTitle) {
     currentSourceTitle = null;
     currentChapter = null;
 
+    const sysConfig = getSystemConfig(sysId);
+    const coreKey = sysConfig ? sysConfig.coreFile : sysId;
+    const ankiKey = sysConfig ? sysConfig.ankiFile : `${sysId} Anki`;
+
     document.getElementById('selection-title').textContent = sysTitle;
     document.getElementById('selection-subtitle').textContent = "Run the full system, randomize by deck, or open a deck below.";
     backBtn.style.display = 'inline-flex';
     backBtn.onclick = buildSystemSelection;
     deckGrid.innerHTML = '';
 
-    const edeetosCards = deckCache[sysId] || [];
-    const communityCards = deckCache[`${sysId} Anki`] || [];
+    const edeetosCards = (coreKey && deckCache[coreKey]) ? deckCache[coreKey] : [];
+    const communityCards = (ankiKey && deckCache[ankiKey]) ? deckCache[ankiKey] : [];
     const allSystemCards = [...edeetosCards, ...communityCards];
 
     renderQuickStudyBar(
@@ -395,26 +419,25 @@ function buildSourceSelection(sysId, sysTitle) {
         }
     );
 
-    const sources = [
-        { id: sysId, title: 'Core Deck' },
-        { id: `${sysId} Anki`, title: 'Rapid Recall' }
-    ];
+    const sources = [];
+    if (coreKey) sources.push({ id: coreKey, title: 'Core Deck', isAnki: false });
+    if (ankiKey) sources.push({ id: ankiKey, title: 'Rapid Recall', isAnki: true });
 
     sources.forEach(src => {
         const isLoaded = !!deckCache[src.id];
-        if (src.id.includes('Anki') && !isLoaded) return;
+        if (!isLoaded) return;
 
-        let totalQs = isLoaded ? deckCache[src.id].length : '--';
-        let attemptedQs = isLoaded ? deckCache[src.id].filter(c => attemptedCards[getCardId(c)]).length : '--';
-        let percent = isLoaded && totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
+        let totalQs = deckCache[src.id].length;
+        let attemptedQs = deckCache[src.id].filter(c => attemptedCards[getCardId(c)]).length;
+        let percent = totalQs > 0 ? Math.round((attemptedQs / totalQs) * 100) : 0;
 
         const cardEl = document.createElement('div');
         cardEl.className = 'bento-card';
-        cardEl.onclick = () => buildChapterSelection(src.id, `${sysTitle} > ${src.title}`);
+        cardEl.onclick = () => buildChapterSelection(src.id, `${sysTitle} > ${src.title}`, src.isAnki);
         cardEl.innerHTML = `
             <div class="bento-content">
-                <div class="card-header"><h3 class="card-title" style="font-size: 1.1rem;">${src.title}</h3><span class="meta-text">${isLoaded ? `${attemptedQs}/${totalQs}` : 'Loading...'}</span></div>
-                <div class="progress-track"><div class="progress-fill" style="width: ${percent}%; ${!isLoaded ? 'background:transparent;' : ''}"></div></div>
+                <div class="card-header"><h3 class="card-title" style="font-size: 1.1rem;">${src.title}</h3><span class="meta-text">${attemptedQs}/${totalQs}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${percent}%;"></div></div>
             </div>`;
         deckGrid.appendChild(cardEl);
     });
@@ -423,7 +446,7 @@ function buildSourceSelection(sysId, sysTitle) {
 // ==========================================
 // LEVEL 3: CHAPTERS + FULL DECK STUDY
 // ==========================================
-function buildChapterSelection(sourceId, displayTitle) {
+function buildChapterSelection(sourceId, displayTitle, isAnki = false) {
     currentSource = sourceId;
     currentSourceTitle = displayTitle;
     currentChapter = null;
@@ -434,7 +457,7 @@ function buildChapterSelection(sourceId, displayTitle) {
         fetch(`Flashcards/${sourceId}.json`)
             .then(res => { if (!res.ok) throw new Error(); return res.json(); })
             .then(data => {
-                deckCache[sourceId] = tagCards(data, sourceId.includes('Anki'));
+                deckCache[sourceId] = tagCards(data, isAnki || sourceId.includes('Anki'));
                 renderChapters(sourceId, displayTitle);
             })
             .catch(() => {
@@ -487,7 +510,6 @@ function renderChapters(sourceId, displayTitle) {
 function renderTopics(chapterName, chapterCards) {
     currentChapter = chapterName;
 
-    // If this chapter has no Topic values, skip directly to flashcards
     const hasNamedTopics = chapterCards.some(c => c.Topic && c.Topic.trim() !== '');
     if (!hasNamedTopics) {
         launchFlashcards(
@@ -612,7 +634,6 @@ function renderCard() {
         backAnswerContainer.innerHTML = tempDiv2.innerHTML.replace(/\n/g, '<br>');
     }
 
-    // Details button (shown after reveal)
     if (explanation) {
         const expDiv = document.createElement('div');
         expDiv.className = 'extra-content';
@@ -641,7 +662,6 @@ function renderCard() {
         centerActions.appendChild(detailsBtn);
     }
 
-    // Image button(s) — if an Anki/cloze card has 2+ images, show Image 1 before reveal and the rest after
     if (card.Image && card.Image.trim() !== "") {
         const imgList = card.Image.split(',').map(s => s.trim()).filter(Boolean);
         const showFirstBeforeReveal = isAnkiMode && imgList.length >= 2;
