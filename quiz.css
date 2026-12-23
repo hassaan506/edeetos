@@ -1048,8 +1048,73 @@ body.mode-exam .exam-only { display: flex !important; }
     }
 
     .quiz-grid-layout {
+        display: grid;
         grid-template-columns: 1fr 270px;
+        align-items: stretch;
         gap: 10px;
+    }
+
+    .main-column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .sidebar-column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Restore circular timers instead of mobile full-width bars */
+    .circular-timer {
+        flex: 0 0 auto;
+        background: transparent;
+        border: none;
+        padding: 0;
+        border-left: none !important;
+    }
+    .circular-timer::before { display: none; }
+    .circular-chart { display: block; }
+    .timer-ring-inner {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        flex-direction: column;
+        gap: 0;
+    }
+    .timer-ring-inner span::after { content: ""; }
+
+    /* Reset order & restore sidebar matrix grid */
+    .timer-panel, .meta-utility-panel, .question-card, .bottom-actions, .matrix-panel {
+        order: initial;
+    }
+    .metadata-tags {
+        flex-direction: column;
+    }
+    .meta-row {
+        display: flex;
+    }
+    .matrix-panel {
+        flex: 1;
+        min-height: 0;
+    }
+    .number-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+        flex: 1 1 0px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .grid-num {
+        flex: initial;
+        width: 100%;
     }
 
     .question-card {

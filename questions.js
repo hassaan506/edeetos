@@ -2020,11 +2020,11 @@ if (paths.length === 0) {
                     if (paths[1] && parsed.examSpec !== paths[1]) currentMatch = false;
                     if (paths[2] && rawExam !== paths[2]) currentMatch = false;
 
-                    if (currentMatch) { matchFound = true; break; }
+if (currentMatch) { matchFound = true; break; }
                 }
                 if (!matchFound) return false;
-                if (paths[2] && qSubj !== norm(paths[2])) return false;
-                if (paths[3] && qTop !== norm(paths[3])) return false;
+                if (paths[3] && qSubj !== norm(paths[3])) return false;
+                if (paths[4] && qTop !== norm(paths[4])) return false;
             } else if (view === 'book') {
                 if (!q.isBookQuestion) return false;
                 if (paths[0] && qSubj !== norm(paths[0])) return false;
