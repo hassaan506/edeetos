@@ -1,7 +1,7 @@
-import { auth, db } from './firebase-config.js';
+import { auth, db, storage, functions } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { doc, setDoc, updateDoc, getDoc, arrayUnion, arrayRemove, onSnapshot, addDoc, collection, serverTimestamp, deleteField, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js";
 async function fetchDecrypted(path, options = {}) {
     const res = await fetch(path, options);
     if (!res.ok) return res;
@@ -206,6 +206,45 @@ function parseExamInfo(examStr, fallbackYear, fallbackSpec) {
         }
     }
     return { examYear, examSpec };
+}
+
+function formatExamShort(examStr) {
+    const parts = String(examStr).split('-').map(p => p.trim());
+    if (parts.length < 2) return examStr;
+
+    // 1. Specialty -> Short code
+    const specRaw = parts[0].toLowerCase();
+    let spec = parts[0];
+    if (specRaw.includes('anesthesia')) spec = 'Anes';
+    else if (specRaw.includes('gynecology') || specRaw.includes('obstetrics')) spec = 'Gyn';
+    else if (specRaw.includes('medicine')) spec = 'Med';
+    else if (specRaw.includes('pathology')) spec = 'Path';
+    else if (specRaw.includes('radiology')) spec = 'Rad';
+    else if (specRaw.includes('surgery')) spec = 'Surg';
+    else spec = parts[0].substring(0, 4);
+
+    // 2. Month/Year (keeps 04/26 as-is)
+    const mmYY = parts[1] || '';
+
+    // 3. Date (strips leading zero: July 07 -> Jul 7, Feburary 8 -> Feb 8)
+    let dateShort = parts[2] || '';
+    const monthMatch = dateShort.match(/^([A-Za-z]+)\s+0*(\d+)$/);
+    if (monthMatch) {
+        dateShort = `${monthMatch[1].substring(0, 3)} ${monthMatch[2]}`;
+    }
+
+    // 4. Shift (Morning -> M, Afternoon -> A, Evening -> E, Night -> N)
+    let shiftShort = '';
+    if (parts[3]) {
+        const s = parts[3].toLowerCase();
+        if (s.startsWith('m')) shiftShort = 'M';
+        else if (s.startsWith('a')) shiftShort = 'A';
+        else if (s.startsWith('e')) shiftShort = 'E';
+        else if (s.startsWith('n')) shiftShort = 'N';
+        else shiftShort = parts[3].charAt(0).toUpperCase();
+    }
+
+    return [spec, mmYY, dateShort, shiftShort].filter(Boolean).join(' - ');
 }
 
 async function loadSession() {
@@ -498,13 +537,13 @@ function triggerSlideTransition(newIndex, direction) {
     const outClass = direction === 'right' ? 'slide-out-left' : 'slide-out-right';
     const inClass = direction === 'right' ? 'slide-in-right' : 'slide-in-left';
 
-    cardEl.className = 'question-card glass-panel';
+    cardEl.className = 'question-card glass-panel content-relative';
     void cardEl.offsetWidth; 
     cardEl.classList.add(outClass);
     
     setTimeout(() => {
         loadQuestion(newIndex);
-        cardEl.className = 'question-card glass-panel'; 
+cardEl.className = 'question-card glass-panel content-relative';
         void cardEl.offsetWidth; 
         cardEl.classList.add(inClass);
     }, 250);
@@ -540,7 +579,7 @@ function fitQuestionToCard() {
     let scale = 1;
     cardEl.style.setProperty('--q-scale', scale);
 
-    while (cardEl.scrollHeight > cardEl.clientHeight + 2 && scale > 0.62) {
+    while (cardEl.scrollHeight > cardEl.clientHeight + 2 && scale > 0.45) {
         scale = Math.round((scale - 0.04) * 100) / 100;
         cardEl.style.setProperty('--q-scale', scale);
     }
@@ -730,9 +769,9 @@ const hierarchyParts = [
                     const examRow = document.createElement('div');
                     examRow.className = 'meta-row';
                     cleanExams.forEach(ex => {
-                        const e = document.createElement('span');
-                        e.className = 'meta-pill-sub';
-                        e.textContent = ex;
+const e = document.createElement('span');
+                        e.className = 'meta-pill-sub meta-pill-exam';
+                        e.textContent = formatExamShort(ex);
                         examRow.appendChild(e);
                     });
                     examYearInfo.appendChild(examRow);

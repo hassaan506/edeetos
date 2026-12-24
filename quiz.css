@@ -108,41 +108,66 @@ html, body {
     grid-template-columns: 1fr;
     gap: 12px;
     width: 100%;
-    flex: 1;
+    flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
 }
 
 @media (min-width: 1024px) {
-    .quiz-grid-layout {
+    .quiz-content-wrapper {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+    }
+
+.quiz-grid-layout {
         grid-template-columns: 1fr 320px;
         align-items: stretch;
+        flex: 1 1 0;
+        min-height: 0;
         gap: 12px;
+        overflow: hidden;
     }
-    
+
     .main-column {
         display: flex;
         flex-direction: column;
         gap: 12px;
         min-height: 0;
+        height: 100%;
         overflow: hidden;
     }
-    
-    .sidebar-column { 
-        display: flex; 
-        flex-direction: column; 
-        gap: 12px; 
-        height: 100%;
+
+    .sidebar-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         min-height: 0;
+        height: 100%;
         overflow: hidden;
-    } 
-    
-    .question-card {
-        flex: 1;
+    }
+
+.question-card {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+    .matrix-panel {
+        flex: 1 1 0;
         min-height: 0;
         display: flex;
         flex-direction: column;
         overflow: hidden;
+    }
+
+    .number-grid {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
     }
 }
 
@@ -155,10 +180,6 @@ html, body {
 .question-card { padding: calc(18px * var(--q-scale)); }
 .glass-panel { padding: 12px 16px; }
 
-.question-card.allow-scroll {
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-}
 
 .content-relative { position: relative; overflow: hidden; z-index: 1; }
 .content-relative > * { position: relative; z-index: 2; }
@@ -218,8 +239,8 @@ html, body {
     display: flex; 
     flex-direction: column; 
     align-items: center; 
-    gap: 10px; 
-    padding: 12px; 
+    gap: 8px; 
+    padding: 10px 12px; 
     flex-shrink: 0;
 }
 
@@ -227,10 +248,11 @@ html, body {
     display: flex; 
     flex-direction: column; 
     align-items: center; 
-    gap: 6px; 
+    gap: 5px; 
     width: 100%; 
     max-width: 100%;
-    overflow: hidden;
+    max-height: none;
+    overflow-y: visible;
 }
 
 .meta-row {
@@ -239,22 +261,22 @@ html, body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
 }
 
 .meta-pill-purple, .meta-pill-year, .meta-pill-sub {
     font-family: var(--font-secondary); 
-    padding: 4px 8px; 
+    padding: 3px 8px; 
     border-radius: var(--radius); 
-    font-size: 0.68rem; 
+    font-size: 0.66rem; 
     font-weight: 800; 
     text-transform: uppercase;
     display: inline-flex; 
     align-items: center; 
     justify-content: center; 
     text-align: center; 
-    line-height: 1.25; 
+    line-height: 1.2; 
     box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     max-width: 100%;
     white-space: normal;
@@ -269,9 +291,9 @@ html.dark-mode .meta-pill-purple { color: #08090B; }
 html.dark-mode .meta-pill-year { border-color: var(--border-color); color: var(--text-color); }
 html.dark-mode .meta-pill-sub { color: var(--text-color); }
 
-.utility-panel { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.utility-panel { display: flex; justify-content: center; gap: 10px; width: 100%; flex-shrink: 0; }
 .square-tool { 
-    width: 38px; height: 38px; border-radius: var(--radius); background: var(--bg-color); border: 1px solid var(--border-color);
+    width: 36px; height: 36px; border-radius: var(--radius); background: var(--bg-color); border: 1px solid var(--border-color);
     display: flex; justify-content: center; align-items: center; color: var(--text-color); cursor: pointer; transition: transform 0.1s, border-color 0.1s; border-bottom-width: 3px;
 }
 .square-tool:active { transform: translateY(2px); border-bottom-width: 1px; }
@@ -283,11 +305,11 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-evenly;
-    padding: 12px;
-    gap: 12px;
+    padding: 10px 12px;
+    gap: 10px;
     flex-shrink: 0;
 }
-.circular-timer { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
+.circular-timer { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
 .circular-chart { width: 100%; height: 100%; transform: rotate(-90deg); }
 .circle-bg { fill: none; stroke: var(--border-color); stroke-width: 3.2; }
 .circle { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke: var(--primary-ui); transition: stroke-dasharray 0.5s ease; }
@@ -295,10 +317,10 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
 .circle.total-q-circle { stroke: var(--success); } /* Emerald Green */
 
 .timer-ring-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; width: 100%; display: flex; flex-direction: column; }
-.timer-ring-inner span { font-family: var(--font-secondary); font-size: 0.6rem; color: var(--text-color); font-weight: 900; text-transform: uppercase; margin-bottom: 1px; }
-.timer-ring-inner strong { font-family: var(--font-secondary); font-size: 0.92rem; font-weight: 900; color: var(--text-color); }
+.timer-ring-inner span { font-family: var(--font-secondary); font-size: 0.58rem; color: var(--text-color); font-weight: 900; text-transform: uppercase; margin-bottom: 1px; }
+.timer-ring-inner strong { font-family: var(--font-secondary); font-size: 0.88rem; font-weight: 900; color: var(--text-color); }
 
-/* 7. QUESTION CARD & OPTIONS (ZERO EMPTY SPACE, AUTO-SCALING) */
+/* 7. QUESTION CARD & OPTIONS (SCROLLABLE FOR LONG QUESTIONS) */
 .card-header-simple {
     display: flex;
     justify-content: space-between;
@@ -338,14 +360,14 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
 .options-container {
     display: flex;
     flex-direction: column;
-    flex: 1 0 auto;
+    flex: 1 1 auto;
     gap: calc(10px * var(--q-scale));
     counter-reset: optCounter;
 }
 
 .option-box {
-    flex: 1 0 auto;
-    padding: calc(10px * var(--q-scale)) 14px;
+    flex: 1 1 auto;
+    padding: calc(11px * var(--q-scale)) 14px;
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
@@ -372,7 +394,7 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
     font-weight: 500;
     pointer-events: none; 
     word-break: break-word;
-    line-height: 1.32;
+    line-height: 1.35;
     text-align: left;
 }
 
@@ -489,10 +511,10 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
 
 /* 9. MATRIX PANEL */
 .matrix-panel { 
-    padding: 12px; 
+    padding: 10px 12px; 
     display: flex; 
     flex-direction: column; 
-    flex: 1;
+    flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
 }
@@ -502,8 +524,8 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
     grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); 
     gap: 6px; 
     align-content: start;
-    flex: 1 1 0px; 
-    min-height: 0; 
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto; 
     padding: 2px;
 }
@@ -529,7 +551,7 @@ html.dark-mode .meta-pill-sub { color: var(--text-color); }
 }
 
 .matrix-legend { 
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-color); font-family: var(--font-secondary); font-size: 0.68rem; color: var(--text-color); font-weight: 800; justify-content: center; text-transform: uppercase; flex-shrink: 0;
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-color); font-family: var(--font-secondary); font-size: 0.66rem; color: var(--text-color); font-weight: 800; justify-content: center; text-transform: uppercase; flex-shrink: 0;
 }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; border: 1px solid rgba(0,0,0,0.1); }
 .dot.current { background: #3B82F6 !important; }
@@ -685,37 +707,39 @@ body.mode-exam .exam-only { display: flex !important; }
 .result-pop-in { display: flex !important; animation: resultPopIn 0.5s ease forwards; }
 @keyframes resultPopIn { 0% { transform: scale(0.9) translateY(20px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
 
-/* MOBILE & TABLET STRICT 100DVH COMPACT LAYOUT */
+/* ============================================================
+   MOBILE & TABLET PORTRAIT STRICT 100DVH COMPACT LAYOUT
+   ============================================================ */
 @media (max-width: 1023px) {
     .quiz-content-wrapper {
         max-width: 100%;
         height: 100dvh;
         max-height: 100dvh;
-        padding: 6px;
-        gap: 5px;
+        padding: 4px 6px;
+        gap: 4px;
     }
 
     .top-nav-bar {
-        padding: 5px 8px;
-        gap: 6px;
+        padding: 3px 6px;
+        gap: 4px;
     }
     
     .top-tools {
-        gap: 6px;
+        gap: 4px;
     }
 
     .pill-btn, .exit-btn {
-        padding: 6px 10px;
-        font-size: 0.78rem;
+        padding: 4px 8px;
+        font-size: 0.72rem;
         border-bottom-width: 2px;
     }
 
     .quiz-grid-layout {
         display: flex;
         flex-direction: column;
-        flex: 1;
+        flex: 1 1 0;
         min-height: 0;
-        gap: 5px;
+        gap: 4px;
         overflow: hidden;
     }
 
@@ -728,8 +752,8 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        padding: 4px 8px;
-        gap: 8px;
+        padding: 3px 6px;
+        gap: 6px;
         flex-shrink: 0;
     }
     .circular-timer {
@@ -741,7 +765,7 @@ body.mode-exam .exam-only { display: flex !important; }
         background: var(--bg-color);
         border: 1px solid var(--border-color);
         border-radius: var(--radius);
-        padding: 5px 10px;
+        padding: 3px 8px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -780,21 +804,25 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 4px;
     }
     .timer-ring-inner span {
-        font-size: 0.62rem;
+        font-size: 0.58rem;
         margin-bottom: 0;
         opacity: 0.85;
+        white-space: nowrap;
     }
     .timer-ring-inner span::after { content: ":"; }
-    .timer-ring-inner strong { font-size: 0.78rem; }
+    .timer-ring-inner strong {
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
 
-    /* Clean Wrapped Metadata + Compact Tool Row */
+    /* Ultra-compact meta pills (ALL 6 exams visible, 2 per line, zero clipping) */
     .meta-utility-panel {
         order: 2;
-        padding: 6px 8px;
-        gap: 6px;
+        padding: 4px 6px;
+        gap: 3px;
         flex-shrink: 0;
     }
     .metadata-tags {
@@ -803,81 +831,124 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 4px;
+        gap: 3px;
         width: 100%;
+        max-height: none;
+        overflow: visible;
     }
     .meta-row {
         display: contents;
     }
-    .meta-pill-purple, .meta-pill-year, .meta-pill-sub {
-        padding: 2px 6px;
-        font-size: 0.58rem;
-        line-height: 1.2;
+    .meta-pill-purple, .meta-pill-year {
+        padding: 2px 5px;
+        font-size: 0.46rem;
+        line-height: 1.05;
+        white-space: nowrap;
+    }
+.meta-pill-sub {
+        padding: 2px 4px;
+        font-size: 0.48rem;
+        line-height: 1.1;
         white-space: normal;
-        max-width: 100%;
+        text-align: center;
+    }
+    .meta-pill-exam {
+        font-size: 0.46rem;
+        max-width: 49%;
+        flex: 0 1 49%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .utility-panel {
-        gap: 6px;
+        gap: 4px;
         padding-top: 2px;
         border-top: 1px dashed var(--border-color);
     }
     .square-tool {
-        width: 28px;
-        height: 28px;
-        font-size: 0.76rem;
+        width: 24px;
+        height: 24px;
+        font-size: 0.64rem;
         border-bottom-width: 2px;
     }
 
-    /* Maximized Question Card */
-    .question-card {
+    /* Question Card (scrolls smoothly if question is very long) */
+.question-card {
         order: 3;
-        flex: 1;
+        flex: 1 1 0;
         min-height: 0;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        padding: calc(10px * var(--q-scale));
+        padding: 6px 8px;
     }
     .card-header-simple {
-        margin-bottom: calc(8px * var(--q-scale));
+        flex-wrap: nowrap;
+        margin-bottom: 4px;
+        gap: 4px;
+    }
+    .question-count-text {
+        font-size: 0.64rem;
+        white-space: nowrap;
+    }
+    .feedback-tracker-mini {
+        font-size: 0.6rem;
+        white-space: nowrap;
     }
     .question-text {
-        margin-bottom: calc(10px * var(--q-scale));
-        line-height: 1.4;
+        font-size: calc(0.82rem * var(--q-scale));
+        line-height: 1.25;
+        margin-bottom: 6px;
     }
     .options-container {
-        gap: calc(6px * var(--q-scale));
+        gap: 4px;
+        flex: 0 0 auto;
     }
     .option-box {
-        padding: calc(7px * var(--q-scale)) 10px;
-        gap: 8px;
+        padding: 4px 6px;
+        gap: 5px;
+        grid-template-columns: 16px 1fr 20px;
+        flex: 0 0 auto;
+    }
+    .option-box::before {
+        font-size: 0.72rem;
+        width: 16px;
+    }
+    .option-text {
+        font-size: calc(0.76rem * var(--q-scale));
+        line-height: 1.2;
+    }
+    .strike-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 0.6rem;
     }
 
     /* Bottom Action Controls */
     .bottom-actions {
         order: 4;
-        gap: 5px;
+        gap: 3px;
         flex-shrink: 0;
     }
-    .action-row-top { gap: 6px; }
-    .action-row-top #prev-btn { flex: 0 0 44px; }
+    .action-row-top { gap: 5px; }
+    .action-row-top #prev-btn { flex: 0 0 38px; }
     .action-btn {
-        height: 36px;
-        font-size: 0.85rem;
+        height: 28px;
+        font-size: 0.74rem;
         border-bottom-width: 2px;
     }
     .next-btn {
-        height: 38px;
-        font-size: 0.95rem;
+        height: 30px;
+        font-size: 0.8rem;
         border-bottom-width: 2px;
     }
 
-    /* Horizontal Scroll Matrix + Restored Compact Legend */
+    /* Horizontal Scroll Matrix + Compact Legend */
     .matrix-panel {
         order: 5;
         flex: 0 0 auto;
         min-height: 0;
-        padding: 5px 6px;
+        padding: 3px 5px;
     }
     .number-grid {
         display: flex;
@@ -886,27 +957,27 @@ body.mode-exam .exam-only { display: flex !important; }
         overflow-y: hidden;
         height: auto;
         flex: none;
-        gap: 5px;
+        gap: 4px;
         padding: 1px 0;
     }
     .grid-num {
-        flex: 1 0 32px;
+        flex: 1 0 28px;
         width: auto;
-        height: 26px;
-        font-size: 0.7rem;
+        height: 22px;
+        font-size: 0.64rem;
     }
     .matrix-legend {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 8px;
-        margin-top: 5px;
-        padding-top: 4px;
-        font-size: 0.56rem;
+        gap: 5px;
+        margin-top: 2px;
+        padding-top: 2px;
+        font-size: 0.48rem;
     }
     .dot {
-        width: 6px;
-        height: 6px;
+        width: 5px;
+        height: 5px;
         margin-right: 3px;
     }
 }
@@ -923,11 +994,10 @@ body.mode-exam .exam-only { display: flex !important; }
 
 /* ============================================================
    13. TABLET & IPAD RESPONSIVE OPTIMIZATIONS (PORTRAIT & LANDSCAPE)
-   Covers Samsung Tab A7 (~1200x2000px / 600-800dp portrait, 1000-1280dp landscape)
-   & iPads (Mini, Air, Pro 11"/12.9")
+   Covers Samsung Tab A7 & iPads (Mini, Air, Pro 11"/12.9")
    ============================================================ */
 
-/* A. Tablet Portrait (651px to 1023px) — Give comfortable spacing, readable pills & touch targets */
+/* A. Tablet Portrait (651px to 1023px) */
 @media (min-width: 651px) and (max-width: 1023px) {
     .quiz-content-wrapper {
         padding: 12px 16px;
@@ -945,7 +1015,6 @@ body.mode-exam .exam-only { display: flex !important; }
         border-bottom-width: 3px;
     }
 
-    /* Inline timer pills: taller, clearer text on tablet */
     .timer-panel {
         padding: 8px 12px;
         gap: 12px;
@@ -960,7 +1029,6 @@ body.mode-exam .exam-only { display: flex !important; }
         font-size: 0.9rem;
     }
 
-    /* Metadata pills & tools: larger and easier to read/tap */
     .meta-utility-panel {
         padding: 10px 14px;
         gap: 8px;
@@ -979,11 +1047,9 @@ body.mode-exam .exam-only { display: flex !important; }
         font-size: 0.9rem;
     }
 
-    /* Question card: allow vertical scrolling if content is tall, generous padding */
-    .question-card {
+.question-card {
         padding: 18px 20px;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: hidden;
     }
     .question-text {
         font-size: calc(1.06rem * var(--q-scale));
@@ -1007,7 +1073,6 @@ body.mode-exam .exam-only { display: flex !important; }
         height: 30px;
     }
 
-    /* Action buttons: tablet-friendly tap height */
     .bottom-actions {
         gap: 8px;
     }
@@ -1023,7 +1088,6 @@ body.mode-exam .exam-only { display: flex !important; }
         font-size: 1rem;
     }
 
-    /* Matrix strip: slightly larger numbers */
     .matrix-panel {
         padding: 8px 12px;
     }
@@ -1038,20 +1102,25 @@ body.mode-exam .exam-only { display: flex !important; }
     }
 }
 
-/* B. Tablet Landscape (Short-height desktops/tablets: 1024px–1280px wide OR height <= 760px)
-   Prevents Samsung Tab A7 & iPad landscape from clipping/crushing the sidebar or question card */
+/* B. Laptops & Landscape Tablets (100dvh equal-height two-column grid) */
 @media (min-width: 1024px) and (max-height: 760px),
-       (min-width: 900px) and (max-width: 1280px) and (orientation: landscape) {
+       (min-width: 768px) and (max-width: 1280px) and (orientation: landscape) {
     .quiz-content-wrapper {
         padding: 8px 12px;
         gap: 8px;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
     }
 
     .quiz-grid-layout {
         display: grid;
-        grid-template-columns: 1fr 270px;
+        grid-template-columns: 1fr 310px;
         align-items: stretch;
+        flex: 1 1 0;
+        min-height: 0;
         gap: 10px;
+        overflow: hidden;
     }
 
     .main-column {
@@ -1059,6 +1128,7 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-direction: column;
         gap: 8px;
         min-height: 0;
+        height: 100%;
         overflow: hidden;
     }
 
@@ -1078,6 +1148,8 @@ body.mode-exam .exam-only { display: flex !important; }
         border: none;
         padding: 0;
         border-left: none !important;
+        width: 68px;
+        height: 68px;
     }
     .circular-timer::before { display: none; }
     .circular-chart { display: block; }
@@ -1089,7 +1161,13 @@ body.mode-exam .exam-only { display: flex !important; }
         flex-direction: column;
         gap: 0;
     }
+    .timer-ring-inner span {
+        font-size: 0.55rem;
+    }
     .timer-ring-inner span::after { content: ""; }
+    .timer-ring-inner strong {
+        font-size: 0.82rem;
+    }
 
     /* Reset order & restore sidebar matrix grid */
     .timer-panel, .meta-utility-panel, .question-card, .bottom-actions, .matrix-panel {
@@ -1097,30 +1175,41 @@ body.mode-exam .exam-only { display: flex !important; }
     }
     .metadata-tags {
         flex-direction: column;
+        max-height: none;
+        overflow-y: visible;
     }
     .meta-row {
         display: flex;
     }
     .matrix-panel {
-        flex: 1;
+        flex: 1 1 0;
         min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 8px;
     }
     .number-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
-        flex: 1 1 0px;
+        grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
         overflow-y: auto;
         overflow-x: hidden;
     }
     .grid-num {
         flex: initial;
         width: 100%;
+        height: 26px;
+        font-size: 0.7rem;
     }
 
-    .question-card {
+.question-card {
+        flex: 1 1 0;
+        min-height: 0;
         padding: calc(14px * var(--q-scale));
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: hidden;
     }
 
     .question-text {
@@ -1135,24 +1224,13 @@ body.mode-exam .exam-only { display: flex !important; }
 
     .option-box {
         padding: calc(8px * var(--q-scale)) 12px;
-        flex: 0 0 auto;
+        flex: 1 1 auto;
     }
 
-    /* Compact sidebar so timers + metadata + matrix all fit without clipping */
     .timer-panel {
         padding: 8px;
         gap: 8px;
         flex-wrap: nowrap;
-    }
-    .circular-timer {
-        width: 68px;
-        height: 68px;
-    }
-    .timer-ring-inner span {
-        font-size: 0.55rem;
-    }
-    .timer-ring-inner strong {
-        font-size: 0.82rem;
     }
 
     .meta-utility-panel {
@@ -1160,21 +1238,15 @@ body.mode-exam .exam-only { display: flex !important; }
         gap: 6px;
     }
     .meta-pill-purple, .meta-pill-year, .meta-pill-sub {
-        font-size: 0.62rem;
-        padding: 3px 6px;
+        font-size: 0.58rem;
+        padding: 2px 6px;
+        line-height: 1.15;
     }
     .square-tool {
         width: 32px;
         height: 32px;
     }
 
-    .matrix-panel {
-        padding: 8px;
-    }
-    .grid-num {
-        height: 26px;
-        font-size: 0.7rem;
-    }
     .matrix-legend {
         font-size: 0.6rem;
         margin-top: 6px;
@@ -1196,8 +1268,7 @@ body.mode-exam .exam-only { display: flex !important; }
     .quiz-grid-layout {
         grid-template-columns: 1fr 290px;
     }
-    .question-card {
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+.question-card {
+        overflow: hidden;
     }
 }

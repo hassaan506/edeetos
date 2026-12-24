@@ -135,7 +135,7 @@ onAuthStateChanged(auth, (user) => {
 
                     enforceSecurity();
 
-                    sessionStorage.getItem
+const localToken = localStorage.getItem("edeetos_session_id");
                     const dbToken = data.sessionToken;
                     
                     if (dbToken && localToken && dbToken !== localToken) {
