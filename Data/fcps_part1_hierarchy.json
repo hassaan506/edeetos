@@ -2,22 +2,22 @@
     "subjects": {
         "Anatomy": {
             "Cardiovascular System": {
-                "Unknown Topic": 432
+                "Unknown Topic": 431
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 546
+                "Unknown Topic": 542
             },
             "Nervous System": {
-                "Unknown Topic": 1065
+                "Unknown Topic": 1063
             },
             "Respiratory System": {
-                "Unknown Topic": 180
+                "Unknown Topic": 179
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 276
+                "Unknown Topic": 270
             },
             "Genitourinary System": {
-                "Renal Blood Flow": 37,
+                "Renal Blood Flow": 35,
                 "Urethra & Penis": 17,
                 "Urinary Bladder": 20,
                 "Course Of Ureters": 13,
@@ -36,7 +36,7 @@
                 "Unknown Topic": 21
             },
             "Endocrine System": {
-                "Unknown Topic": 51
+                "Unknown Topic": 38
             },
             "Special Senses": {
                 "Unknown Topic": 19
@@ -56,7 +56,10 @@
                 "Unknown Topic": 25
             },
             "Endocrine System": {
-                "Unknown Topic": 17
+                "Unknown Topic": 13,
+                "Parathyroid Development": 3,
+                "Thyroid Development": 3,
+                "Pituitary Gland": 1
             },
             "General": {
                 "Unknown Topic": 6
@@ -102,24 +105,24 @@
         },
         "Medicine": {
             "Cardiovascular System": {
-                "Unknown Topic": 486
+                "Unknown Topic": 476
             },
             "Endocrine System": {
-                "Unknown Topic": 444
+                "Unknown Topic": 241
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 349
+                "Unknown Topic": 344
             },
             "Genitourinary System": {
                 "Electrolyte Disorders": {
-                    "Calcium": 11,
-                    "Potassium": 21,
-                    "Sodium": 13
+                    "Calcium": 9,
+                    "Potassium": 18,
+                    "Sodium": 11
                 },
                 "Benign Prostatic Hyperplasia": 19,
-                "Chronic Kidney Disease": 96,
+                "Chronic Kidney Disease": 91,
                 "Genitourinary Infections": {
-                    "Urinary Tract Infections": 54,
+                    "Urinary Tract Infections": 52,
                     "Pyelonephritis": 3,
                     "Acute Simple Cystitis": 3,
                     "Prostatitis": 2
@@ -144,44 +147,40 @@
                 },
                 "Nephrolithiasis": 7,
                 "Scrotal Pain And Swelling": 15,
-                "Urinary Incontinence": 11,
-                "Renal Tubular Acidosis": 1,
-                "Renin-Angiotensin-Aldosterone System": {
-                    "ADH (vasopressin)": 1
-                }
+                "Urinary Incontinence": 11
             },
             "Hematological System": {
-                "Unknown Topic": 436
+                "Unknown Topic": 433
             },
             "Reproductive System": {
-                "Unknown Topic": 456
+                "Unknown Topic": 452
             },
             "Nervous System": {
-                "Unknown Topic": 434
+                "Unknown Topic": 427
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 95
+                "Unknown Topic": 89
             },
             "Respiratory System": {
-                "Unknown Topic": 261
+                "Unknown Topic": 259
             },
             "General": {
                 "Unknown Topic": 55
             },
             "Infectious Disease": {
-                "Unknown Topic": 105
+                "Unknown Topic": 103
             },
             "Nutrition": {
-                "Unknown Topic": 44
+                "Unknown Topic": 40
             },
             "Oncology": {
                 "Unknown Topic": 13
             },
             "Special Senses": {
-                "Unknown Topic": 37
+                "Unknown Topic": 35
             },
             "Immune System": {
-                "Unknown Topic": 70
+                "Unknown Topic": 65
             },
             "Integumentary System": {
                 "Unknown Topic": 27
@@ -201,10 +200,10 @@
         },
         "Pathology": {
             "Cardiovascular System": {
-                "Unknown Topic": 208
+                "Unknown Topic": 207
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 258
+                "Unknown Topic": 256
             },
             "General": {
                 "Unknown Topic": 208
@@ -224,7 +223,7 @@
                     },
                     "Nephrotic Syndrome": {
                         "General": 8,
-                        "Diabetic glomerulonephropathy": 4,
+                        "Diabetic glomerulonephropathy": 3,
                         "Membranous nephropathy": 1,
                         "Amyloidosis": 4,
                         "Minimal Change Disease": 5,
@@ -240,11 +239,11 @@
                 "Urinary Incontinence": {
                     "Urgency incontinence": 7,
                     "Overflow incontinence": 2,
-                    "Stress incontinence": 5
+                    "Stress incontinence": 4
                 },
                 "Acute Tubular Necrosis": 10,
                 "Casts In Urine": {
-                    "Fatty casts (“oval fat bodies”)": 1,
+                    "Fatty casts (â€œoval fat bodiesâ€)": 1,
                     "RBC casts": 2,
                     "WBC casts": 1
                 },
@@ -264,25 +263,71 @@
                 }
             },
             "Immune System": {
-                "Unknown Topic": 395
+                "Unknown Topic": 394
             },
             "Reproductive System": {
                 "Unknown Topic": 131
             },
             "Nervous System": {
-                "Unknown Topic": 192
+                "Unknown Topic": 191
             },
             "Oncology": {
                 "Unknown Topic": 55
             },
             "Endocrine System": {
-                "Unknown Topic": 103
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 8,
+                    "General": 42
+                },
+                "Acromegaly": 7,
+                "Unknown Topic": 73,
+                "Diabetes Mellitus": {
+                    "General": {
+                        "General": 71,
+                        "Diabetic glomerulonephropathy": 1,
+                        "Metabolic": 5
+                    }
+                },
+                "Hyperthyroidism": {
+                    "General": 40,
+                    "Graves Disease": 39,
+                    "Thyroid Storm": 3
+                },
+                "Carcinoid Tumors": 5,
+                "Pheochromocytoma": 24,
+                "Hyperglycemic Emergencies": {
+                    "DKA": {
+                        "General": 21,
+                        "Metabolic": 6
+                    },
+                    "HHS": 1
+                },
+                "Cushing Syndrome": 43,
+                "Hypopituitarism": 7,
+                "Adrenal Insufficiency": 8,
+                "Thyroid Cancer": {
+                    "Medullary Carcinoma": 6,
+                    "Papillary Carcinoma": 7,
+                    "Follicular Carcinoma": 7
+                },
+                "Pancreatic Islet Cell Tumors": 4,
+                "Neuroblastoma": 8,
+                "Hyperparathyroidism": 2,
+                "SIADH": 7,
+                "Hypoparathyroidism": 8,
+                "Primary Polydipsia And Diabetes Insipidus": 13,
+                "Hyperaldosteronism": {
+                    "General": {
+                        "General": 5,
+                        "Metabolic": 1
+                    }
+                }
             },
             "Hematological System": {
-                "Unknown Topic": 270
+                "Unknown Topic": 267
             },
             "Metabolic System": {
-                "Unknown Topic": 10
+                "Unknown Topic": 8
             },
             "Respiratory System": {
                 "Unknown Topic": 182
@@ -294,10 +339,10 @@
                 "Unknown Topic": 22
             },
             "Integumentary System": {
-                "Unknown Topic": 59
+                "Unknown Topic": 58
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 87
+                "Unknown Topic": 86
             },
             "Special Senses": {
                 "Unknown Topic": 3
@@ -314,25 +359,27 @@
         },
         "Biochemistry": {
             "General": {
-                "Unknown Topic": 79
+                "Unknown Topic": 78
             },
             "Endocrine System": {
-                "Unknown Topic": 66
+                "Unknown Topic": 48,
+                "Krebs Cycle & Electron Transport Chain": 19,
+                "Phenylketonuria (PKU)": 5
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 59
+                "Unknown Topic": 58
             },
             "Hematological System": {
-                "Unknown Topic": 117
+                "Unknown Topic": 114
             },
             "Immune System": {
                 "Unknown Topic": 16
             },
             "Metabolic System": {
-                "Unknown Topic": 263
+                "Unknown Topic": 236
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 28
+                "Unknown Topic": 24
             },
             "Cardiovascular System": {
                 "Unknown Topic": 54
@@ -362,7 +409,7 @@
                 "Unknown Topic": 1
             },
             "Oncology": {
-                "Unknown Topic": 2
+                "Unknown Topic": 1
             },
             "Respiratory System": {
                 "Unknown Topic": 12
@@ -370,7 +417,7 @@
         },
         "Genetics": {
             "General": {
-                "Unknown Topic": 74
+                "Unknown Topic": 70
             },
             "Reproductive System": {
                 "Unknown Topic": 78
@@ -379,7 +426,7 @@
                 "Unknown Topic": 19
             },
             "Genetics": {
-                "Unknown Topic": 47
+                "Unknown Topic": 46
             },
             "Hematological System": {
                 "Unknown Topic": 14
@@ -391,7 +438,7 @@
                 "Unknown Topic": 9
             },
             "Immune System": {
-                "Unknown Topic": 2
+                "Unknown Topic": 1
             },
             "Metabolic System": {
                 "Unknown Topic": 7
@@ -420,10 +467,10 @@
                 "Unknown Topic": 63
             },
             "Cardiovascular System": {
-                "Unknown Topic": 29
+                "Unknown Topic": 28
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 129
+                "Unknown Topic": 128
             },
             "General": {
                 "Unknown Topic": 109
@@ -435,22 +482,22 @@
                 "Unknown Topic": 12
             },
             "Respiratory System": {
-                "Unknown Topic": 71
+                "Unknown Topic": 70
             },
             "Endocrine System": {
-                "Unknown Topic": 18
+                "Unknown Topic": 14
             },
             "Hematological System": {
-                "Unknown Topic": 74
+                "Unknown Topic": 73
             },
             "Immune System": {
-                "Unknown Topic": 80
+                "Unknown Topic": 76
             },
             "Reproductive System": {
                 "Unknown Topic": 47
             },
             "Special Senses": {
-                "Unknown Topic": 10
+                "Unknown Topic": 9
             },
             "Nutrition": {
                 "Unknown Topic": 1
@@ -464,47 +511,51 @@
                 "Unknown Topic": 10
             },
             "Cardiovascular System": {
-                "Unknown Topic": 232
+                "Unknown Topic": 228
             },
             "Endocrine System": {
-                "Unknown Topic": 181
+                "Unknown Topic": 80,
+                "Endocrine Drugs": 20,
+                "Thyroid Drugs": 11,
+                "Thionamides": 14,
+                "Diabetes Mellitus Therapy": 43
             },
             "General": {
-                "Unknown Topic": 209
+                "Unknown Topic": 207
             },
             "Genitourinary System": {
                 "Diuretics: Effects On Electrolyte Excretion": {
-                    "Loop diuretics": 28,
-                    "Angiotensin-converting enzyme inhibitors": 18,
+                    "Loop diuretics": 26,
+                    "Angiotensin-converting enzyme inhibitors": 15,
                     "Angiotensin II receptor blockers": 7,
                     "Mannitol": 11,
                     "Acetazolamide": 13,
-                    "Potassium-sparing diuretics": 17,
-                    "Thiazide diuretics": 28,
+                    "Potassium-sparing diuretics": 13,
+                    "Thiazide diuretics": 25,
                     "General": 14
                 },
                 "Diuretics: Site Of Action": 2
             },
             "Hematological System": {
-                "Unknown Topic": 127
+                "Unknown Topic": 126
             },
             "Metabolic System": {
                 "Unknown Topic": 5
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 82
+                "Unknown Topic": 81
             },
             "Nervous System": {
-                "Unknown Topic": 278
+                "Unknown Topic": 273
             },
             "Reproductive System": {
-                "Unknown Topic": 78
+                "Unknown Topic": 76
             },
             "Respiratory System": {
-                "Unknown Topic": 126
+                "Unknown Topic": 125
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 191
+                "Unknown Topic": 184
             },
             "Infectious Disease": {
                 "Unknown Topic": 47
@@ -519,7 +570,7 @@
                 "Unknown Topic": 13
             },
             "Oncology": {
-                "Unknown Topic": 8
+                "Unknown Topic": 7
             },
             "Behavioral Science": {
                 "Unknown Topic": 3
@@ -527,49 +578,64 @@
         },
         "Physiology": {
             "Cardiovascular System": {
-                "Unknown Topic": 382
+                "Unknown Topic": 378
             },
             "Endocrine System": {
-                "Unknown Topic": 162
+                "Thyroid Hormones": 73,
+                "Growth Hormone": 13,
+                "Prolactin": 52,
+                "Unknown Topic": 101,
+                "Calcium Homeostasis": 17,
+                "Appetite Regulation": 2,
+                "Adrenal Steroids And Congenital Adrenal Hyperplasia": 4,
+                "Insulin": 40,
+                "Cortisol": 15,
+                "Parathyroid Hormones": 50,
+                "Calcitonin": 6,
+                "Glucagon": 8,
+                "Signaling Pathways Of Endocrine Hormones": {
+                    "General": {
+                        "General": 35,
+                        "Metabolic": 1
+                    }
+                },
+                "Hypothalamic Pituitary Hormones": {
+                    "GnRH": 4,
+                    "Oxytocin": 6,
+                    "ADH": 17
+                }
             },
             "General": {
-                "Unknown Topic": 35
+                "Unknown Topic": 34
             },
             "Genitourinary System": {
                 "Acid-Base Physiology": {
                     "Alkalosis": {
-                        "Metabolic": 20,
+                        "Metabolic": 19,
                         "Respiratory": 19
                     },
                     "Acidosis": {
-                        "Metabolic": 44,
+                        "Metabolic": 34,
                         "Respiratory": 44,
-                        "General": 2
+                        "General": 1
                     }
                 },
                 "Electrolyte Disturbances": {
-                    "Calcium": 35,
-                    "Pottasium": 52,
+                    "Calcium": 28,
+                    "Pottasium": 47,
                     "Magnesium": 5,
-                    "Sodium": 23
+                    "Sodium": 21
                 },
-                "Glomerular Filtration Rate": 43,
+                "Glomerular Filtration Rate": 37,
                 "Kidney Endocrine/Paracrine Functions": {
                     "Prostaglandins": 2,
-                    "Calciferol (vitamin D)": 16,
+                    "Calciferol (vitamin D)": 9,
                     "Erythropoietin": 18,
                     "Dopamine": 1
                 },
-                "Renin-Angiotensin-Aldosterone System": {
-                    "ADH (vasopressin)": 85,
-                    "ACE": 1,
-                    "Aldosterone": 25,
-                    "AT II": 3,
-                    "Renin": 8
-                },
                 "Acid-base physiology": {
                     "Acidosis": {
-                        "Metabolic": 11,
+                        "Metabolic": 9,
                         "Respiratory": 4
                     },
                     "Alkalosis": {
@@ -578,20 +644,27 @@
                     }
                 },
                 "Features Of Renal Disorders": 50,
-                "Fluid Compartments": 34,
+                "Fluid Compartments": 33,
                 "Renal Tubular Defects": {
                     "Liddle Syndrome": 4,
                     "Bartter Syndrome": 1
+                },
+                "Renin-Angiotensin-Aldosterone System": {
+                    "ADH (vasopressin)": 46,
+                    "ACE": 1,
+                    "Aldosterone": 24,
+                    "AT II": 3,
+                    "Renin": 7
                 },
                 "Calculation Of Reabsorption And Secretion Rate": 3,
                 "Changes In Glomerular Dynamics": 5,
                 "Effective Renal Plasmaflow": 3,
                 "Filtration": 4,
                 "Glomerular Filtration Barrier": 7,
-                "Glucose Clearance": 4,
-                "Hormones Acting On Kidney": 15,
-                "Nephron Transport Physiology": 22,
-                "Potassium Shifts": 10,
+                "Glucose Clearance": 3,
+                "Hormones Acting On Kidney": 3,
+                "Nephron Transport Physiology": 19,
+                "Potassium Shifts": 7,
                 "Renal Blood Flow Autoregulation": 1,
                 "Renal Clearance": 23,
                 "Renal Tubular Acidosis": {
@@ -601,22 +674,22 @@
                 }
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 32
+                "Unknown Topic": 31
             },
             "Nervous System": {
-                "Unknown Topic": 305
+                "Unknown Topic": 303
             },
             "Reproductive System": {
-                "Unknown Topic": 176
+                "Unknown Topic": 172
             },
             "Respiratory System": {
-                "Unknown Topic": 287
+                "Unknown Topic": 286
             },
             "Special Senses": {
                 "Unknown Topic": 26
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 148
+                "Unknown Topic": 147
             },
             "Hematological System": {
                 "Unknown Topic": 105
@@ -639,16 +712,16 @@
         },
         "Surgery": {
             "Endocrine System": {
-                "Unknown Topic": 31
+                "Unknown Topic": 20
             },
             "Gastrointestinal System": {
-                "Unknown Topic": 197
+                "Unknown Topic": 192
             },
             "General": {
-                "Unknown Topic": 39
+                "Unknown Topic": 38
             },
             "Reproductive System": {
-                "Unknown Topic": 69
+                "Unknown Topic": 68
             },
             "Cardiovascular System": {
                 "Unknown Topic": 85
@@ -674,7 +747,7 @@
                 "Unknown Topic": 18
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 158
+                "Unknown Topic": 157
             },
             "Nervous System": {
                 "Unknown Topic": 71
@@ -772,7 +845,7 @@
         },
         "Obstetrics": {
             "Reproductive System": {
-                "Unknown Topic": 24
+                "Unknown Topic": 23
             },
             "Obstetrics": {
                 "Unknown Topic": 7
@@ -781,7 +854,7 @@
                 "Unknown Topic": 7
             },
             "Endocrine System": {
-                "Unknown Topic": 10
+                "Unknown Topic": 4
             },
             "Gastrointestinal System": {
                 "Unknown Topic": 2
@@ -835,9 +908,6 @@
             "Reproductive System": {
                 "Unknown Topic": 18
             },
-            "Endocrine System": {
-                "Unknown Topic": 3
-            },
             "Hematological System": {
                 "Unknown Topic": 3
             },
@@ -846,6 +916,9 @@
             },
             "Nervous System": {
                 "Unknown Topic": 2
+            },
+            "Endocrine System": {
+                "Unknown Topic": 1
             }
         },
         "Anesthesia": {
@@ -853,7 +926,7 @@
                 "Unknown Topic": 17
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 15
+                "Unknown Topic": 14
             },
             "Cardiovascular System": {
                 "Unknown Topic": 21
@@ -877,7 +950,7 @@
                 "Unknown Topic": 1
             },
             "Hematological System": {
-                "Unknown Topic": 6
+                "Unknown Topic": 5
             },
             "Reproductive System": {
                 "Unknown Topic": 1
@@ -902,14 +975,11 @@
                 "Scrotal Pain And Swelling": 3,
                 "Urethra & Penis": 1,
                 "Urologic Cancer": {
-                    "Testicular Cancer": 5
+                    "Testicular Cancer": 4
                 }
             },
             "Cardiovascular System": {
                 "Unknown Topic": 56
-            },
-            "Endocrine System": {
-                "Unknown Topic": 30
             },
             "Gastrointestinal System": {
                 "Unknown Topic": 91
@@ -921,16 +991,19 @@
                 "Unknown Topic": 5
             },
             "Musculoskeletal System": {
-                "Unknown Topic": 38
+                "Unknown Topic": 37
             },
             "Nervous System": {
                 "Unknown Topic": 43
+            },
+            "Endocrine System": {
+                "Unknown Topic": 25
             },
             "Genetics": {
                 "Unknown Topic": 21
             },
             "Hematological System": {
-                "Unknown Topic": 151
+                "Unknown Topic": 150
             },
             "Immune System": {
                 "Unknown Topic": 12
@@ -976,10 +1049,10 @@
         "Obstetrics & Gynecology": {
             "Genitourinary System": {
                 "Chronic Kidney Disease": 5,
-                "Electrolyte Disorders": {
-                    "Sodium": 2
-                },
                 "Urinary Incontinence": 4,
+                "Electrolyte Disorders": {
+                    "Sodium": 1
+                },
                 "Genitourinary Infections": {
                     "Pyelonephritis": 2,
                     "Urinary Tract Infections": 1
@@ -988,13 +1061,13 @@
         },
         "Gynecology & Obstetrics": {
             "Reproductive System": {
-                "Unknown Topic": 71
+                "Unknown Topic": 69
             },
             "Cardiovascular System": {
                 "Unknown Topic": 18
             },
             "Endocrine System": {
-                "Unknown Topic": 16
+                "Unknown Topic": 15
             },
             "Gastrointestinal System": {
                 "Unknown Topic": 19
@@ -1020,35 +1093,35 @@
         },
         "Uncategorized": {
             "General": {
-                "Unknown Topic": 1800
+                "Unknown Topic": 1391
             }
         }
     },
     "systems": {
         "Cardiovascular System": {
             "Anatomy": {
-                "Unknown Topic": 432
+                "Unknown Topic": 431
             },
             "Embryology": {
                 "Unknown Topic": 25
             },
             "Medicine": {
-                "Unknown Topic": 486
+                "Unknown Topic": 476
             },
             "Pathology": {
-                "Unknown Topic": 208
+                "Unknown Topic": 207
             },
             "Genetics": {
                 "Unknown Topic": 19
             },
             "Microbiology": {
-                "Unknown Topic": 29
+                "Unknown Topic": 28
             },
             "Pharmacology": {
-                "Unknown Topic": 232
+                "Unknown Topic": 228
             },
             "Physiology": {
-                "Unknown Topic": 382
+                "Unknown Topic": 378
             },
             "Biochemistry": {
                 "Unknown Topic": 54
@@ -1080,28 +1153,105 @@
         },
         "Endocrine System": {
             "Medicine": {
-                "Unknown Topic": 444
+                "Unknown Topic": 241
             },
             "Biochemistry": {
-                "Unknown Topic": 66
+                "Unknown Topic": 48,
+                "Krebs Cycle & Electron Transport Chain": 19,
+                "Phenylketonuria (PKU)": 5
             },
             "Embryology": {
-                "Unknown Topic": 17
-            },
-            "Pathology": {
-                "Unknown Topic": 103
-            },
-            "Pharmacology": {
-                "Unknown Topic": 181
+                "Unknown Topic": 13,
+                "Parathyroid Development": 3,
+                "Thyroid Development": 3,
+                "Pituitary Gland": 1
             },
             "Physiology": {
-                "Unknown Topic": 162
+                "Thyroid Hormones": 73,
+                "Growth Hormone": 13,
+                "Prolactin": 52,
+                "Unknown Topic": 101,
+                "Calcium Homeostasis": 17,
+                "Appetite Regulation": 2,
+                "Adrenal Steroids And Congenital Adrenal Hyperplasia": 4,
+                "Insulin": 40,
+                "Cortisol": 15,
+                "Parathyroid Hormones": 50,
+                "Calcitonin": 6,
+                "Glucagon": 8,
+                "Signaling Pathways Of Endocrine Hormones": {
+                    "General": {
+                        "General": 35,
+                        "Metabolic": 1
+                    }
+                },
+                "Hypothalamic Pituitary Hormones": {
+                    "GnRH": 4,
+                    "Oxytocin": 6,
+                    "ADH": 17
+                }
+            },
+            "Pathology": {
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 8,
+                    "General": 42
+                },
+                "Acromegaly": 7,
+                "Unknown Topic": 73,
+                "Diabetes Mellitus": {
+                    "General": {
+                        "General": 71,
+                        "Diabetic glomerulonephropathy": 1,
+                        "Metabolic": 5
+                    }
+                },
+                "Hyperthyroidism": {
+                    "General": 40,
+                    "Graves Disease": 39,
+                    "Thyroid Storm": 3
+                },
+                "Carcinoid Tumors": 5,
+                "Pheochromocytoma": 24,
+                "Hyperglycemic Emergencies": {
+                    "DKA": {
+                        "General": 21,
+                        "Metabolic": 6
+                    },
+                    "HHS": 1
+                },
+                "Cushing Syndrome": 43,
+                "Hypopituitarism": 7,
+                "Adrenal Insufficiency": 8,
+                "Thyroid Cancer": {
+                    "Medullary Carcinoma": 6,
+                    "Papillary Carcinoma": 7,
+                    "Follicular Carcinoma": 7
+                },
+                "Pancreatic Islet Cell Tumors": 4,
+                "Neuroblastoma": 8,
+                "Hyperparathyroidism": 2,
+                "SIADH": 7,
+                "Hypoparathyroidism": 8,
+                "Primary Polydipsia And Diabetes Insipidus": 13,
+                "Hyperaldosteronism": {
+                    "General": {
+                        "General": 5,
+                        "Metabolic": 1
+                    }
+                }
+            },
+            "Pharmacology": {
+                "Unknown Topic": 80,
+                "Endocrine Drugs": 20,
+                "Thyroid Drugs": 11,
+                "Thionamides": 14,
+                "Diabetes Mellitus Therapy": 43
             },
             "Surgery": {
-                "Unknown Topic": 31
+                "Unknown Topic": 20
             },
             "Anatomy": {
-                "Unknown Topic": 51
+                "Unknown Topic": 38
             },
             "Histology": {
                 "Unknown Topic": 1
@@ -1110,42 +1260,42 @@
                 "Unknown Topic": 3
             },
             "Microbiology": {
-                "Unknown Topic": 18
+                "Unknown Topic": 14
             },
             "Obstetrics": {
-                "Unknown Topic": 10
+                "Unknown Topic": 4
             },
             "Oncology": {
-                "Unknown Topic": 3
+                "Unknown Topic": 1
             },
             "Pediatrics": {
-                "Unknown Topic": 30
+                "Unknown Topic": 25
             },
             "Anesthesia": {
                 "Unknown Topic": 1
             },
             "Gynecology & Obstetrics": {
-                "Unknown Topic": 16
+                "Unknown Topic": 15
             }
         },
         "Gastrointestinal System": {
             "Medicine": {
-                "Unknown Topic": 349
+                "Unknown Topic": 344
             },
             "Pathology": {
-                "Unknown Topic": 258
+                "Unknown Topic": 256
             },
             "Anatomy": {
-                "Unknown Topic": 276
+                "Unknown Topic": 270
             },
             "Biochemistry": {
-                "Unknown Topic": 59
+                "Unknown Topic": 58
             },
             "Microbiology": {
-                "Unknown Topic": 129
+                "Unknown Topic": 128
             },
             "Surgery": {
-                "Unknown Topic": 197
+                "Unknown Topic": 192
             },
             "Embryology": {
                 "Unknown Topic": 41
@@ -1154,14 +1304,14 @@
                 "Unknown Topic": 10
             },
             "Physiology": {
-                "Unknown Topic": 148
+                "Unknown Topic": 147
             },
             "Histology": {
                 "General": 1,
                 "Unknown Topic": 11
             },
             "Pharmacology": {
-                "Unknown Topic": 191
+                "Unknown Topic": 184
             },
             "Anesthesia": {
                 "Unknown Topic": 9
@@ -1185,14 +1335,14 @@
         "Genitourinary System": {
             "Medicine": {
                 "Electrolyte Disorders": {
-                    "Calcium": 11,
-                    "Potassium": 21,
-                    "Sodium": 13
+                    "Calcium": 9,
+                    "Potassium": 18,
+                    "Sodium": 11
                 },
                 "Benign Prostatic Hyperplasia": 19,
-                "Chronic Kidney Disease": 96,
+                "Chronic Kidney Disease": 91,
                 "Genitourinary Infections": {
-                    "Urinary Tract Infections": 54,
+                    "Urinary Tract Infections": 52,
                     "Pyelonephritis": 3,
                     "Acute Simple Cystitis": 3,
                     "Prostatitis": 2
@@ -1217,11 +1367,7 @@
                 },
                 "Nephrolithiasis": 7,
                 "Scrotal Pain And Swelling": 15,
-                "Urinary Incontinence": 11,
-                "Renal Tubular Acidosis": 1,
-                "Renin-Angiotensin-Aldosterone System": {
-                    "ADH (vasopressin)": 1
-                }
+                "Urinary Incontinence": 11
             },
             "Pathology": {
                 "Hydronephrosis": 2,
@@ -1238,7 +1384,7 @@
                     },
                     "Nephrotic Syndrome": {
                         "General": 8,
-                        "Diabetic glomerulonephropathy": 4,
+                        "Diabetic glomerulonephropathy": 3,
                         "Membranous nephropathy": 1,
                         "Amyloidosis": 4,
                         "Minimal Change Disease": 5,
@@ -1254,11 +1400,11 @@
                 "Urinary Incontinence": {
                     "Urgency incontinence": 7,
                     "Overflow incontinence": 2,
-                    "Stress incontinence": 5
+                    "Stress incontinence": 4
                 },
                 "Acute Tubular Necrosis": 10,
                 "Casts In Urine": {
-                    "Fatty casts (“oval fat bodies”)": 1,
+                    "Fatty casts (â€œoval fat bodiesâ€)": 1,
                     "RBC casts": 2,
                     "WBC casts": 1
                 },
@@ -1278,7 +1424,7 @@
                 }
             },
             "Anatomy": {
-                "Renal Blood Flow": 37,
+                "Renal Blood Flow": 35,
                 "Urethra & Penis": 17,
                 "Urinary Bladder": 20,
                 "Course Of Ureters": 13,
@@ -1307,13 +1453,13 @@
             },
             "Pharmacology": {
                 "Diuretics: Effects On Electrolyte Excretion": {
-                    "Loop diuretics": 28,
-                    "Angiotensin-converting enzyme inhibitors": 18,
+                    "Loop diuretics": 26,
+                    "Angiotensin-converting enzyme inhibitors": 15,
                     "Angiotensin II receptor blockers": 7,
                     "Mannitol": 11,
                     "Acetazolamide": 13,
-                    "Potassium-sparing diuretics": 17,
-                    "Thiazide diuretics": 28,
+                    "Potassium-sparing diuretics": 13,
+                    "Thiazide diuretics": 25,
                     "General": 14
                 },
                 "Diuretics: Site Of Action": 2
@@ -1321,38 +1467,31 @@
             "Physiology": {
                 "Acid-Base Physiology": {
                     "Alkalosis": {
-                        "Metabolic": 20,
+                        "Metabolic": 19,
                         "Respiratory": 19
                     },
                     "Acidosis": {
-                        "Metabolic": 44,
+                        "Metabolic": 34,
                         "Respiratory": 44,
-                        "General": 2
+                        "General": 1
                     }
                 },
                 "Electrolyte Disturbances": {
-                    "Calcium": 35,
-                    "Pottasium": 52,
+                    "Calcium": 28,
+                    "Pottasium": 47,
                     "Magnesium": 5,
-                    "Sodium": 23
+                    "Sodium": 21
                 },
-                "Glomerular Filtration Rate": 43,
+                "Glomerular Filtration Rate": 37,
                 "Kidney Endocrine/Paracrine Functions": {
                     "Prostaglandins": 2,
-                    "Calciferol (vitamin D)": 16,
+                    "Calciferol (vitamin D)": 9,
                     "Erythropoietin": 18,
                     "Dopamine": 1
                 },
-                "Renin-Angiotensin-Aldosterone System": {
-                    "ADH (vasopressin)": 85,
-                    "ACE": 1,
-                    "Aldosterone": 25,
-                    "AT II": 3,
-                    "Renin": 8
-                },
                 "Acid-base physiology": {
                     "Acidosis": {
-                        "Metabolic": 11,
+                        "Metabolic": 9,
                         "Respiratory": 4
                     },
                     "Alkalosis": {
@@ -1361,20 +1500,27 @@
                     }
                 },
                 "Features Of Renal Disorders": 50,
-                "Fluid Compartments": 34,
+                "Fluid Compartments": 33,
                 "Renal Tubular Defects": {
                     "Liddle Syndrome": 4,
                     "Bartter Syndrome": 1
+                },
+                "Renin-Angiotensin-Aldosterone System": {
+                    "ADH (vasopressin)": 46,
+                    "ACE": 1,
+                    "Aldosterone": 24,
+                    "AT II": 3,
+                    "Renin": 7
                 },
                 "Calculation Of Reabsorption And Secretion Rate": 3,
                 "Changes In Glomerular Dynamics": 5,
                 "Effective Renal Plasmaflow": 3,
                 "Filtration": 4,
                 "Glomerular Filtration Barrier": 7,
-                "Glucose Clearance": 4,
-                "Hormones Acting On Kidney": 15,
-                "Nephron Transport Physiology": 22,
-                "Potassium Shifts": 10,
+                "Glucose Clearance": 3,
+                "Hormones Acting On Kidney": 3,
+                "Nephron Transport Physiology": 19,
+                "Potassium Shifts": 7,
                 "Renal Blood Flow Autoregulation": 1,
                 "Renal Clearance": 23,
                 "Renal Tubular Acidosis": {
@@ -1401,7 +1547,7 @@
                 "Scrotal Pain And Swelling": 3,
                 "Urethra & Penis": 1,
                 "Urologic Cancer": {
-                    "Testicular Cancer": 5
+                    "Testicular Cancer": 4
                 }
             },
             "Surgery": {
@@ -1423,10 +1569,10 @@
             },
             "Obstetrics & Gynecology": {
                 "Chronic Kidney Disease": 5,
-                "Electrolyte Disorders": {
-                    "Sodium": 2
-                },
                 "Urinary Incontinence": 4,
+                "Electrolyte Disorders": {
+                    "Sodium": 1
+                },
                 "Genitourinary Infections": {
                     "Pyelonephritis": 2,
                     "Urinary Tract Infections": 1
@@ -1435,16 +1581,16 @@
         },
         "Hematological System": {
             "Medicine": {
-                "Unknown Topic": 436
+                "Unknown Topic": 433
             },
             "Biochemistry": {
-                "Unknown Topic": 117
+                "Unknown Topic": 114
             },
             "Pathology": {
-                "Unknown Topic": 270
+                "Unknown Topic": 267
             },
             "Pharmacology": {
-                "Unknown Topic": 127
+                "Unknown Topic": 126
             },
             "Genetics": {
                 "Unknown Topic": 14
@@ -1456,7 +1602,7 @@
                 "Unknown Topic": 3
             },
             "Microbiology": {
-                "Unknown Topic": 74
+                "Unknown Topic": 73
             },
             "Oncology": {
                 "Unknown Topic": 3
@@ -1471,10 +1617,10 @@
                 "Unknown Topic": 13
             },
             "Pediatrics": {
-                "Unknown Topic": 151
+                "Unknown Topic": 150
             },
             "Anesthesia": {
-                "Unknown Topic": 6
+                "Unknown Topic": 5
             },
             "Gynecology & Obstetrics": {
                 "Unknown Topic": 39
@@ -1482,7 +1628,7 @@
         },
         "Immune System": {
             "Pathology": {
-                "Unknown Topic": 395
+                "Unknown Topic": 394
             },
             "Biochemistry": {
                 "Unknown Topic": 16
@@ -1494,13 +1640,13 @@
                 "Unknown Topic": 3
             },
             "Genetics": {
-                "Unknown Topic": 2
+                "Unknown Topic": 1
             },
             "Medicine": {
-                "Unknown Topic": 70
+                "Unknown Topic": 65
             },
             "Microbiology": {
-                "Unknown Topic": 80
+                "Unknown Topic": 76
             },
             "Pharmacology": {
                 "Unknown Topic": 42
@@ -1520,25 +1666,25 @@
         },
         "Musculoskeletal System": {
             "Anatomy": {
-                "Unknown Topic": 546
+                "Unknown Topic": 542
             },
             "Biochemistry": {
-                "Unknown Topic": 28
+                "Unknown Topic": 24
             },
             "Medicine": {
-                "Unknown Topic": 95
+                "Unknown Topic": 89
             },
             "Microbiology": {
                 "Unknown Topic": 12
             },
             "Pharmacology": {
-                "Unknown Topic": 82
+                "Unknown Topic": 81
             },
             "Physiology": {
-                "Unknown Topic": 32
+                "Unknown Topic": 31
             },
             "Anesthesia": {
-                "Unknown Topic": 15
+                "Unknown Topic": 14
             },
             "Embryology": {
                 "Unknown Topic": 25
@@ -1547,10 +1693,10 @@
                 "Unknown Topic": 10
             },
             "Pathology": {
-                "Unknown Topic": 87
+                "Unknown Topic": 86
             },
             "Surgery": {
-                "Unknown Topic": 158
+                "Unknown Topic": 157
             },
             "Genetics": {
                 "Unknown Topic": 31
@@ -1559,7 +1705,7 @@
                 "Unknown Topic": 1
             },
             "Pediatrics": {
-                "Unknown Topic": 38
+                "Unknown Topic": 37
             },
             "Obstetrics": {
                 "Unknown Topic": 2
@@ -1570,22 +1716,22 @@
         },
         "Nervous System": {
             "Anatomy": {
-                "Unknown Topic": 1065
+                "Unknown Topic": 1063
             },
             "Microbiology": {
                 "Unknown Topic": 63
             },
             "Medicine": {
-                "Unknown Topic": 434
+                "Unknown Topic": 427
             },
             "Pathology": {
-                "Unknown Topic": 192
+                "Unknown Topic": 191
             },
             "Pharmacology": {
-                "Unknown Topic": 278
+                "Unknown Topic": 273
             },
             "Physiology": {
-                "Unknown Topic": 305
+                "Unknown Topic": 303
             },
             "Histology": {
                 "Unknown Topic": 1
@@ -1626,7 +1772,7 @@
                 "Unknown Topic": 78
             },
             "Medicine": {
-                "Unknown Topic": 456
+                "Unknown Topic": 452
             },
             "Pathology": {
                 "Unknown Topic": 131
@@ -1641,16 +1787,16 @@
                 "Unknown Topic": 40
             },
             "Obstetrics": {
-                "Unknown Topic": 24
+                "Unknown Topic": 23
             },
             "Pharmacology": {
-                "Unknown Topic": 78
+                "Unknown Topic": 76
             },
             "Physiology": {
-                "Unknown Topic": 176
+                "Unknown Topic": 172
             },
             "Surgery": {
-                "Unknown Topic": 69
+                "Unknown Topic": 68
             },
             "Histology": {
                 "Unknown Topic": 8
@@ -1662,7 +1808,7 @@
                 "Unknown Topic": 11
             },
             "Gynecology & Obstetrics": {
-                "Unknown Topic": 71
+                "Unknown Topic": 69
             },
             "Microbiology": {
                 "Unknown Topic": 47
@@ -1679,25 +1825,25 @@
         },
         "Respiratory System": {
             "Anatomy": {
-                "Unknown Topic": 180
+                "Unknown Topic": 179
             },
             "Embryology": {
                 "Unknown Topic": 23
             },
             "Medicine": {
-                "Unknown Topic": 261
+                "Unknown Topic": 259
             },
             "Pathology": {
                 "Unknown Topic": 182
             },
             "Pharmacology": {
-                "Unknown Topic": 126
+                "Unknown Topic": 125
             },
             "Physiology": {
-                "Unknown Topic": 287
+                "Unknown Topic": 286
             },
             "Microbiology": {
-                "Unknown Topic": 71
+                "Unknown Topic": 70
             },
             "Surgery": {
                 "Unknown Topic": 51
@@ -1735,7 +1881,7 @@
                 "Unknown Topic": 3
             },
             "Pathology": {
-                "Unknown Topic": 59
+                "Unknown Topic": 58
             },
             "Surgery": {
                 "Unknown Topic": 18
@@ -1764,10 +1910,10 @@
         },
         "Metabolic System": {
             "Biochemistry": {
-                "Unknown Topic": 263
+                "Unknown Topic": 236
             },
             "Pathology": {
-                "Unknown Topic": 10
+                "Unknown Topic": 8
             },
             "Pharmacology": {
                 "Unknown Topic": 5
@@ -1844,10 +1990,10 @@
                 "Gynecology - 01/26 - January 5 - Morning": 192,
                 "Gynecology - 07/26 - July 08 - Evening": 154,
                 "Gynecology - 04/26 - April 8 - Morning": 161,
+                "Gynecology - 10/26 - October 7 - Morning": 191,
                 "Gynecology & Obstetrics - 01/26 - January 5 - Morning": 6,
                 "Gynecology & Obstetrics - 01/26 - January 7 - Evening": 1,
-                "Gynecology - 10/26 - October 7 - Morning": 191,
-                "Gynecology - 10/26 - October 8 - Afternoon": 165,
+                "Gynecology - 10/26 - October 8 - Afternoon": 164,
                 "Gynecology - 10/26 - October 9 - Afternoon": 161
             }
         },
@@ -1963,8 +2109,8 @@
         "2027": {
             "Guess Paper": {
                 "Guess Paper - 01/27": 146,
-                "Guess Paper - 01/27 - Jan 5 - Afternoon": 128,
-                "Guess Paper - 01/27 - Jan 5 - Morning": 130
+                "Guess Paper - 01/27 - Jan 5 - Morning": 130,
+                "Guess Paper - 01/27 - Jan 5 - Afternoon": 128
             }
         }
     }
