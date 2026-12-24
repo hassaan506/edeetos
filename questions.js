@@ -3745,9 +3745,29 @@ if (dbData.role === 'ADMIN' || dbData.role === 'MANAGEMENT') {
                             throw new Error(`Failed to fetch ${filePath}: ${errBody.message || getRes.status}`);
                         }
 
-                        const fileMeta = await getRes.json();
-                        const csvText = base64ToUtf8(fileMeta.content);
-                        const parsedRows = parseCSV(csvText);
+const fileMeta = await getRes.json();
+let rawBase64 = fileMeta.content || '';
+
+// GitHub Contents API omits .content for files > 1 MB; fetch via Git Blobs API using SHA
+if (!rawBase64.trim() && fileMeta.sha) {
+    const blobUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}/git/blobs/${fileMeta.sha}`;
+    const blobRes = await fetch(blobUrl, {
+        headers: {
+            'Authorization': `Bearer ${ghToken}`,
+            'Accept': 'application/vnd.github+json'
+        }
+    });
+    if (!blobRes.ok) {
+        const errBody = await blobRes.json().catch(() => ({}));
+        throw new Error(`Failed to fetch blob for ${filePath}: ${errBody.message || blobRes.status}`);
+    }
+    const blobData = await blobRes.json();
+    rawBase64 = blobData.content || '';
+}
+
+const csvText = base64ToUtf8(rawBase64);
+const parsedRows = parseCSV(csvText);
+
                         if (parsedRows.length < 2) throw new Error(`${filePath} is empty or invalid.`);
 
                         const headers = parsedRows[0];
