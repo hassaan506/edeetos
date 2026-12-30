@@ -45,7 +45,8 @@
                 "Unknown Topic": 3
             },
             "Hematological System": {
-                "Unknown Topic": 65
+                "Leukemia": 1,
+                "Unknown Topic": 64
             },
             "Oncology": {
                 "Unknown Topic": 1
@@ -56,7 +57,8 @@
                 "Unknown Topic": 25
             },
             "Endocrine System": {
-                "Unknown Topic": 13,
+                "Unknown Topic": 12,
+                "Hypoparathyroidism": 1,
                 "Parathyroid Development": 3,
                 "Thyroid Development": 3,
                 "Pituitary Gland": 1
@@ -1093,7 +1095,7 @@
         },
         "Uncategorized": {
             "General": {
-                "Unknown Topic": 1391
+                "Unknown Topic": 2816
             }
         }
     },
@@ -1161,7 +1163,8 @@
                 "Phenylketonuria (PKU)": 5
             },
             "Embryology": {
-                "Unknown Topic": 13,
+                "Unknown Topic": 12,
+                "Hypoparathyroidism": 1,
                 "Parathyroid Development": 3,
                 "Thyroid Development": 3,
                 "Pituitary Gland": 1
@@ -1611,7 +1614,8 @@
                 "Unknown Topic": 63
             },
             "Anatomy": {
-                "Unknown Topic": 65
+                "Leukemia": 1,
+                "Unknown Topic": 64
             },
             "Obstetrics": {
                 "Unknown Topic": 13
@@ -1947,7 +1951,10 @@
                 "Surgery - 07/26 - July 08 - Afternoon": 168,
                 "Surgery - 01/26 - January 6 - Evening": 190,
                 "Surgery - 10/26 - October 7 - Afternoon": 180,
-                "Surgery - 10/26 - October 8 - Afternoon": 170
+                "Surgery - 10/26 - October 8 - Afternoon": 170,
+                "Surgery - 10/26 - October 12 - Morning": 154,
+                "Surgery - 10/26 - October 09 - Afternoon": 195,
+                "Surgery - 10/26 - October 10 - Morning": 176
             },
             "Medicine & Allied": {
                 "Medicine - 07/26 - July 9 - Afternoon": 161,
@@ -1965,7 +1972,11 @@
                 "Medicine - 04/26 - April 9 - Morning": 174,
                 "Medicine - 04/26 - April 9 - Evening": 176,
                 "Medicine - 10/26 - October 8 - Morning": 150,
-                "Medicine - 10/26 - October 9 - Morning": 190
+                "Medicine - 10/26 - October 9 - Morning": 190,
+                "Medicine - 10/26 - October 06 - Morning": 192,
+                "Medicine - 10/26 - October 12 - Afternoon": 188,
+                "Medicine - 10/26 - October 10 - Morning": 178,
+                "Medicine - 10/26 - October 10 - Afternoon": 160
             },
             "Radiology": {
                 "Radiology - 07/26 - July 08 - Morning": 166,
@@ -1980,7 +1991,8 @@
                 "Anesthesia - 04/26 - April 7 - Morning": 168,
                 "Anesthesia - 01/26 - January 5 - Morning": 158,
                 "Anesthesia - 07/26 - July 07 - Morning": 173,
-                "Anesthesia - 07/26 - July 07 - Evening": 132
+                "Anesthesia - 07/26 - July 07 - Evening": 132,
+                "Anesthesia - 10/26 - October 6 - Afternoon": 182
             },
             "Gynecology & Obstetrics": {
                 "Gynecology - 01/26 - January 6 - Morning": 194,
