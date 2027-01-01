@@ -203,6 +203,39 @@
                 "Wolff-Parkinson-White Syndrome": 4
             },
             "Endocrine System": {
+                "Parathyroid Gland": 1,
+                "Pituitary Gland": 3,
+                "Hypothalamic Pituitary Hormones": {
+                    "Prolactin": 1
+                },
+                "Hypothalamus": 1,
+                "Hypopituitarism": 2,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Deficiency of Pituitary Hormones": 13,
+                    "Diabetes Insipidus": 3,
+                    "Excess of Pituitary Hormones": 8,
+                    "Hyperprolactinemia": 1,
+                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 9
+                },
+                "Prolactin": 2,
+                "Thyroid Disorders": {
+                    "Hyperthyroidism and Thyrotoxicosis": 2,
+                    "Hypothyroidism": 13,
+                    "Thyroid Neoplasms": 2,
+                    "Thyroid Physiology": 3,
+                    "Thyroiditis": 17
+                },
+                "Thyroid Gland": 3,
+                "Thyroid Adenoma": 1,
+                "Thyroid Cancer": {
+                    "Papillary Carcinoma": 2
+                },
+                "Bone and Mineral Disorders": {
+                    "Hyperparathyroidism": 7,
+                    "Osteoporosis": 8,
+                    "Paget Disease of Bone": 9
+                },
+                "Hypoparathyroidism": 3,
                 "Adrenal Gland": 3,
                 "Adrenal Gland Disorders": {
                     "Adrenal Insufficiency": 10,
@@ -211,54 +244,21 @@
                     "Hyperaldosteronism": 13,
                     "Pheochromocytoma": 19
                 },
-                "Bone and Mineral Disorders": {
-                    "Hyperparathyroidism": 7,
-                    "Osteoporosis": 8,
-                    "Paget Disease of Bone": 9
-                },
-                "Carcinoid Tumors": 1,
                 "Cortisol": 2,
+                "Multiple Endocrine System Neoplasias": 3,
+                "Carcinoid Tumors": 1,
+                "Insulin": 6,
                 "Diabetes Mellitus": 1,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 3,
+                    "Hyperosmolar Hyperglycemic State": 1
+                },
                 "Disorders of Glucose Metabolism": {
                     "Diabetes Mellitus": 26,
                     "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
                     "Hypoglycemia": 5,
                     "Metabolic Syndrome": 15
-                },
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 3,
-                    "Hyperosmolar Hyperglycemic State": 1
-                },
-                "Hypoparathyroidism": 3,
-                "Hypopituitarism": 2,
-                "Hypothalamic Pituitary Hormones": {
-                    "Prolactin": 1
-                },
-                "Hypothalamus": 1,
-                "Insulin": 6,
-                "Multiple Endocrine System Neoplasias": 3,
-                "Parathyroid Gland": 1,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Deficiency of Pituitary Hormones": 13,
-                    "Diabetes Insipidus": 3,
-                    "Excess of Pituitary Hormones": 8,
-                    "Hyperprolactinemia": 1,
-                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 9
-                },
-                "Pituitary Gland": 3,
-                "Prolactin": 2,
-                "Thyroid Adenoma": 1,
-                "Thyroid Cancer": {
-                    "Papillary Carcinoma": 2
-                },
-                "Thyroid Disorders": {
-                    "Hyperthyroidism and Thyrotoxicosis": 2,
-                    "Hypothyroidism": 13,
-                    "Thyroid Neoplasms": 2,
-                    "Thyroid Physiology": 3,
-                    "Thyroiditis": 17
-                },
-                "Thyroid Gland": 3
+                }
             },
             "Gastrointestinal System": {
                 "Anorectal Disease": {
@@ -559,30 +559,30 @@
                 }
             },
             "Endocrine System": {
+                "Hypothalamic Pituitary Hormones": {
+                    "Oxytocin": 1
+                },
+                "Primary Polydipsia and Diabetes Insipidus": 1,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 2
+                },
+                "Thyroid Cancer": {
+                    "Undifferentiated / Anaplastic Carcinoma": 1
+                },
                 "Adrenal Gland Disorders": {
                     "Cushing Syndrome": 3
                 },
                 "Adrenal Insufficiency": 2,
                 "Cushing Syndrome": 1,
-                "Diabetes Mellitus": 1,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1
-                },
-                "Hypothalamic Pituitary Hormones": {
-                    "Oxytocin": 1
-                },
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 2
-                },
                 "Pancreatic Islet Cell Tumors": {
                     "Somatostatinoma": 2
                 },
-                "Primary Polydipsia and Diabetes Insipidus": 1,
+                "Diabetes Mellitus": 1,
                 "Signaling Pathways of Endocrine System Hormones": {
                     "Intracellular Receptor": 1
                 },
-                "Thyroid Cancer": {
-                    "Undifferentiated / Anaplastic Carcinoma": 1
+                "Disorders of Glucose Metabolism": {
+                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1
                 }
             },
             "Gastrointestinal System": {
@@ -815,42 +815,42 @@
                 }
             },
             "Endocrine System": {
-                "Adrenal Gland Disorders": {
-                    "Cushing Syndrome": 2,
-                    "Pheochromocytoma": 2
-                },
-                "Cinacalcet": 1,
-                "Cortisol": 1,
-                "Diabetes Mellitus": 11,
-                "Diabetes Mellitus Therapy": 97,
-                "Disorders of Glucose Metabolism": {
-                    "Hypoglycemia": 7
-                },
-                "Fludrocortisone": 1,
-                "Glucagon": 1,
-                "Hyperthyroidism": {
-                    "Graves Disease": 1
-                },
                 "Hypothalamic Pituitary Hormones": {
                     "GnRH": 4,
                     "Prolactin": 4
                 },
                 "Hypothalamic/Pituitary Drugs": 7,
-                "Insulin": 11,
-                "Levothyroxine, Liothyronine": 9,
-                "Neuroblastoma": 1,
                 "Pituitary and Hypothalamic Disorders": {
                     "Diabetes Insipidus": 4,
                     "Hyperprolactinemia": 1
                 },
-                "Sevelamer": 1,
-                "Signaling Pathways of Endocrine System Hormones": {
-                    "cAMP": 2
-                },
-                "Thionamides": 32,
                 "Thyroid Disorders": {
                     "Hypothyroidism": 8,
                     "Thyroiditis": 1
+                },
+                "Hyperthyroidism": {
+                    "Graves Disease": 1
+                },
+                "Levothyroxine, Liothyronine": 9,
+                "Thionamides": 32,
+                "Cinacalcet": 1,
+                "Sevelamer": 1,
+                "Adrenal Gland Disorders": {
+                    "Cushing Syndrome": 2,
+                    "Pheochromocytoma": 2
+                },
+                "Cortisol": 1,
+                "Fludrocortisone": 1,
+                "Neuroblastoma": 1,
+                "Glucagon": 1,
+                "Insulin": 11,
+                "Diabetes Mellitus": 11,
+                "Diabetes Mellitus Therapy": 97,
+                "Signaling Pathways of Endocrine System Hormones": {
+                    "cAMP": 2
+                },
+                "Disorders of Glucose Metabolism": {
+                    "Hypoglycemia": 7
                 }
             },
             "Gastrointestinal System": {
@@ -1062,20 +1062,6 @@
                 }
             },
             "Endocrine System": {
-                "Adrenal Gland Disorders": {
-                    "Adrenal Insufficiency": 1,
-                    "Congenital Adrenal Hyperplasia": 2
-                },
-                "Bone and Mineral Disorders": {
-                    "Hyperparathyroidism": 1,
-                    "Osteoporosis": 3,
-                    "Paget Disease of Bone": 1
-                },
-                "Disorders of Glucose Metabolism": {
-                    "Diabetes Mellitus": 1,
-                    "Hypoglycemia": 2
-                },
-                "Multiple Endocrine System Neoplasias": 1,
                 "Pituitary and Hypothalamic Disorders": {
                     "Hyperprolactinemia": 1,
                     "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
@@ -1084,7 +1070,21 @@
                     "Hypothyroidism": 1,
                     "Thyroiditis": 1
                 },
-                "Thyroid Gland": 2
+                "Thyroid Gland": 2,
+                "Bone and Mineral Disorders": {
+                    "Hyperparathyroidism": 1,
+                    "Osteoporosis": 3,
+                    "Paget Disease of Bone": 1
+                },
+                "Adrenal Gland Disorders": {
+                    "Adrenal Insufficiency": 1,
+                    "Congenital Adrenal Hyperplasia": 2
+                },
+                "Multiple Endocrine System Neoplasias": 1,
+                "Disorders of Glucose Metabolism": {
+                    "Diabetes Mellitus": 1,
+                    "Hypoglycemia": 2
+                }
             },
             "Gastrointestinal System": {
                 "Bile": 1,
@@ -1315,35 +1315,9 @@
                 "Unknown Topic": 6
             },
             "Endocrine System": {
-                "Acromegaly": 1,
-                "Adrenal Gland": 2,
-                "Adrenal Gland Disorders": {
-                    "Adrenal Insufficiency": 1,
-                    "Cushing Syndrome": 1
-                },
-                "Adrenal Insufficiency": 1,
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 5,
+                "Parathyroid Gland": 7,
+                "Pituitary Gland": 2,
                 "Antidiuretic Hormone": 2,
-                "Appetite Regulation": {
-                    "Endocannabinoids": 1,
-                    "Ghrelin": 1,
-                    "Leptin": 1
-                },
-                "Bone and Mineral Disorders": {
-                    "Osteoporosis": 1
-                },
-                "Calcitonin": 5,
-                "Calcium Homeostasis": 20,
-                "Cortisol": 39,
-                "Familial Hypocalciuric Hypercalcemia": 1,
-                "Glucagon": 30,
-                "Growth Hormone": 17,
-                "Hyperaldosteronism": 1,
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 2
-                },
-                "Hyperparathyroidism": 7,
-                "Hypoparathyroidism": 2,
                 "Hypothalamic Pituitary Hormones": {
                     "ADH": 24,
                     "CRH": 4,
@@ -1355,17 +1329,50 @@
                     "TRH": 3
                 },
                 "Hypothalamus": 7,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 1
-                },
-                "Insulin": 53,
-                "Parathyroid Gland": 7,
-                "Parathyroid Hormones": 38,
+                "Acromegaly": 1,
+                "Growth Hormone": 17,
                 "Pituitary and Hypothalamic Disorders": {
                     "Diabetes Insipidus": 8
                 },
-                "Pituitary Gland": 2,
                 "Prolactin": 32,
+                "Thyroid Disorders": {
+                    "Hypothyroidism": 9,
+                    "Thyroiditis": 5
+                },
+                "Thyroid Gland": 2,
+                "Thyroid Hormones": 47,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 1
+                },
+                "Thyroid Adenoma": 2,
+                "Bone and Mineral Disorders": {
+                    "Osteoporosis": 1
+                },
+                "Calcitonin": 5,
+                "Calcium Homeostasis": 20,
+                "Familial Hypocalciuric Hypercalcemia": 1,
+                "Hyperparathyroidism": 7,
+                "Hypoparathyroidism": 2,
+                "Parathyroid Hormones": 38,
+                "Adrenal Gland": 2,
+                "Adrenal Gland Disorders": {
+                    "Adrenal Insufficiency": 1,
+                    "Cushing Syndrome": 1
+                },
+                "Adrenal Insufficiency": 1,
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 5,
+                "Cortisol": 39,
+                "Hyperaldosteronism": 1,
+                "Appetite Regulation": {
+                    "Endocannabinoids": 1,
+                    "Ghrelin": 1,
+                    "Leptin": 1
+                },
+                "Glucagon": 30,
+                "Insulin": 53,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 2
+                },
                 "Signaling Pathways of Endocrine System Hormones": {
                     "cAMP": 7,
                     "cGMP": 1,
@@ -1373,14 +1380,7 @@
                     "IP3": 3,
                     "Nonreceptor Tyrosine Kinase": 2,
                     "Receptor Tyrosine Kinase": 3
-                },
-                "Thyroid Adenoma": 2,
-                "Thyroid Disorders": {
-                    "Hypothyroidism": 9,
-                    "Thyroiditis": 5
-                },
-                "Thyroid Gland": 2,
-                "Thyroid Hormones": 47
+                }
             },
             "Gastrointestinal System": {
                 "Achalasia": 2,
@@ -1600,20 +1600,20 @@
                 "Wolff-Parkinson-White Syndrome": 1
             },
             "Endocrine System": {
-                "Adrenal Gland": 12,
-                "Hypoparathyroidism": 1,
-                "Hypothalamus": 1,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 1
-                },
-                "Pancreas": 6,
                 "Parathyroid Gland": 6,
                 "Pituitary Gland": 6,
+                "Hypothalamus": 1,
                 "Prolactin": 1,
                 "Thyroid Disorders": {
                     "Hypothyroidism": 1
                 },
-                "Thyroid Gland": 28
+                "Thyroid Gland": 28,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 1
+                },
+                "Hypoparathyroidism": 1,
+                "Adrenal Gland": 12,
+                "Pancreas": 6
             },
             "Gastrointestinal System": {
                 "Achalasia": 1,
@@ -1790,11 +1790,11 @@
                 }
             },
             "Endocrine System": {
-                "Adrenal Gland Disorders": {
-                    "Pheochromocytoma": 1
-                },
                 "Pituitary and Hypothalamic Disorders": {
                     "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
+                },
+                "Adrenal Gland Disorders": {
+                    "Pheochromocytoma": 1
                 }
             },
             "Gastrointestinal System": {
@@ -1910,42 +1910,42 @@
                 "Unknown Topic": 3
             },
             "Endocrine System": {
-                "Adrenal Insufficiency": 3,
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 13,
-                "Appetite Regulation": {
-                    "Ghrelin": 1
-                },
-                "Calcium Homeostasis": 4,
-                "Carcinoid Tumors": 1,
-                "Cortisol": 11,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetes Mellitus": 1,
-                    "Hypoglycemia": 1
-                },
-                "Familial Hypocalciuric Hypercalcemia": 2,
-                "Glucagon": 8,
-                "Hyperaldosteronism": 1,
-                "Hyperthyroidism": {
-                    "Graves Disease": 1
-                },
-                "Hypopituitarism": 1,
                 "Hypothalamic Pituitary Hormones": {
                     "ADH": 2,
                     "Oxytocin": 2,
                     "Prolactin": 1,
                     "Prolactin-Inhibiting Factor": 2
                 },
-                "Neuroblastoma": 1,
-                "Pheochromocytoma": 1,
+                "Hypopituitarism": 1,
                 "Pituitary and Hypothalamic Disorders": {
                     "Deficiency of Pituitary Hormones": 1
                 },
+                "Thyroid Hormones": 3,
+                "Hyperthyroidism": {
+                    "Graves Disease": 1
+                },
+                "Calcium Homeostasis": 4,
+                "Familial Hypocalciuric Hypercalcemia": 2,
+                "Adrenal Insufficiency": 3,
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 13,
+                "Cortisol": 11,
+                "Hyperaldosteronism": 1,
+                "Neuroblastoma": 1,
+                "Pheochromocytoma": 1,
+                "Appetite Regulation": {
+                    "Ghrelin": 1
+                },
+                "Carcinoid Tumors": 1,
+                "Glucagon": 8,
                 "Signaling Pathways of Endocrine System Hormones": {
                     "cAMP": 1,
                     "Intracellular Receptor": 1,
                     "Nonreceptor Tyrosine Kinase": 1
                 },
-                "Thyroid Hormones": 3
+                "Disorders of Glucose Metabolism": {
+                    "Diabetes Mellitus": 1,
+                    "Hypoglycemia": 1
+                }
             },
             "Gastrointestinal System": {
                 "Acute Gastrointestinal System Bleeding": {
@@ -2079,11 +2079,11 @@
                 }
             },
             "Endocrine System": {
-                "Adrenal Gland": 2,
-                "Pancreas": 1,
                 "Pituitary Gland": 2,
                 "Thyroid Development": 16,
-                "Thyroid Gland": 1
+                "Thyroid Gland": 1,
+                "Adrenal Gland": 2,
+                "Pancreas": 1
             },
             "Gastrointestinal System": {
                 "Digestive Tract Anatomy": {
@@ -2178,12 +2178,12 @@
             },
             "Endocrine System": {
                 "Acromegaly": 1,
+                "Growth Hormone": 1,
+                "Familial Hypocalciuric Hypercalcemia": 1,
                 "Adrenal Gland Disorders": {
                     "Congenital Adrenal Hyperplasia": 1
                 },
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 1,
-                "Familial Hypocalciuric Hypercalcemia": 1,
-                "Growth Hormone": 1
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 1
             },
             "Gastrointestinal System": {
                 "Irritable Bowel Syndrome": 1,
@@ -2549,24 +2549,22 @@
                 "Unknown Topic": 12
             },
             "Endocrine System": {
+                "Pituitary Gland": 1,
                 "Acromegaly": 9,
-                "Adrenal Insufficiency": 6,
-                "Bone and Mineral Disorders": {
-                    "Osteoporosis": 1
+                "Hypopituitarism": 9,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Diabetes Insipidus": 2
                 },
-                "Calcitonin": 4,
-                "Carcinoid Tumors": 4,
-                "Cortisol": 6,
-                "Cushing Syndrome": 31,
-                "Diabetes Mellitus": 55,
-                "Disorders of Glucose Metabolism": {
-                    "Hypoglycemia": 3
+                "Primary Polydipsia and Diabetes Insipidus": 9,
+                "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 8,
+                "Thyroid Disorders": {
+                    "Hypothyroidism": 23
                 },
-                "Glucagon": 1,
-                "Hyperaldosteronism": 2,
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 24,
-                    "Hyperosmolar Hyperglycemic State": 4
+                "Thyroid Gland": 1,
+                "Thyroid Hormones": 1,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 20,
+                    "Subacute Granulomatous Thyroiditis": 1
                 },
                 "Hyperthyroidism": {
                     "Graves Disease": 54,
@@ -2574,25 +2572,6 @@
                     "Thyroid Storm": 24,
                     "Toxic Multinodular Goiter": 1
                 },
-                "Hypoglycemia in Diabetes Mellitus": 2,
-                "Hypoparathyroidism": 5,
-                "Hypopituitarism": 9,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 20,
-                    "Subacute Granulomatous Thyroiditis": 1
-                },
-                "Insulin": 7,
-                "Neuroblastoma": 5,
-                "Pancreatic Islet Cell Tumors": {
-                    "Insulinoma": 3
-                },
-                "Pheochromocytoma": 23,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Diabetes Insipidus": 2
-                },
-                "Pituitary Gland": 1,
-                "Primary Polydipsia and Diabetes Insipidus": 9,
-                "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 8,
                 "Thyroid Adenoma": 2,
                 "Thyroid Cancer": {
                     "Follicular Carcinoma": 24,
@@ -2600,12 +2579,33 @@
                     "Papillary Carcinoma": 18,
                     "Undifferentiated / Anaplastic Carcinoma": 5
                 },
-                "Thyroid Disorders": {
-                    "Hypothyroidism": 23
+                "Bone and Mineral Disorders": {
+                    "Osteoporosis": 1
                 },
-                "Thyroid Gland": 1,
-                "Thyroid Hormones": 1,
-                "Zollinger-Ellison Syndrome": 1
+                "Calcitonin": 4,
+                "Hypoparathyroidism": 5,
+                "Adrenal Insufficiency": 6,
+                "Cortisol": 6,
+                "Cushing Syndrome": 31,
+                "Hyperaldosteronism": 2,
+                "Neuroblastoma": 5,
+                "Pheochromocytoma": 23,
+                "Carcinoid Tumors": 4,
+                "Glucagon": 1,
+                "Insulin": 7,
+                "Pancreatic Islet Cell Tumors": {
+                    "Insulinoma": 3
+                },
+                "Zollinger-Ellison Syndrome": 1,
+                "Diabetes Mellitus": 55,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 24,
+                    "Hyperosmolar Hyperglycemic State": 4
+                },
+                "Hypoglycemia in Diabetes Mellitus": 2,
+                "Disorders of Glucose Metabolism": {
+                    "Hypoglycemia": 3
+                }
             },
             "Gastrointestinal System": {
                 "Achalasia": 2,
@@ -2945,21 +2945,6 @@
                 }
             },
             "Endocrine System": {
-                "Adrenal Gland": 1,
-                "Adrenal Gland Disorders": {
-                    "Hyperaldosteronism": 1
-                },
-                "Bone and Mineral Disorders": {
-                    "Osteoporosis": 1,
-                    "Paget Disease of Bone": 1
-                },
-                "Calcitonin": 1,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
-                    "Metabolic Syndrome": 1
-                },
-                "Hypoparathyroidism": 1,
-                "Insulin": 1,
                 "Pituitary and Hypothalamic Disorders": {
                     "Deficiency of Pituitary Hormones": 1
                 },
@@ -2967,6 +2952,21 @@
                     "Hypothyroidism": 2,
                     "Thyroid Physiology": 1,
                     "Thyroiditis": 2
+                },
+                "Bone and Mineral Disorders": {
+                    "Osteoporosis": 1,
+                    "Paget Disease of Bone": 1
+                },
+                "Calcitonin": 1,
+                "Hypoparathyroidism": 1,
+                "Adrenal Gland": 1,
+                "Adrenal Gland Disorders": {
+                    "Hyperaldosteronism": 1
+                },
+                "Insulin": 1,
+                "Disorders of Glucose Metabolism": {
+                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
+                    "Metabolic Syndrome": 1
                 }
             },
             "Gastrointestinal System": {
@@ -3968,90 +3968,62 @@
         },
         "Endocrine System": {
             "Anatomy": {
-                "Adrenal Gland": 12,
-                "Hypoparathyroidism": 1,
-                "Hypothalamus": 1,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 1
-                },
-                "Pancreas": 6,
                 "Parathyroid Gland": 6,
                 "Pituitary Gland": 6,
+                "Hypothalamus": 1,
                 "Prolactin": 1,
                 "Thyroid Disorders": {
                     "Hypothyroidism": 1
                 },
-                "Thyroid Gland": 28
-            },
-            "Anesthesia": {
-                "Adrenal Gland Disorders": {
-                    "Pheochromocytoma": 1
+                "Thyroid Gland": 28,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 1
                 },
-                "Pituitary and Hypothalamic Disorders": {
-                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
-                }
-            },
-            "Biochemistry": {
-                "Adrenal Insufficiency": 3,
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 13,
-                "Appetite Regulation": {
-                    "Ghrelin": 1
-                },
-                "Calcium Homeostasis": 4,
-                "Carcinoid Tumors": 1,
-                "Cortisol": 11,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetes Mellitus": 1,
-                    "Hypoglycemia": 1
-                },
-                "Familial Hypocalciuric Hypercalcemia": 2,
-                "Glucagon": 8,
-                "Hyperaldosteronism": 1,
-                "Hyperthyroidism": {
-                    "Graves Disease": 1
-                },
-                "Hypopituitarism": 1,
-                "Hypothalamic Pituitary Hormones": {
-                    "ADH": 2,
-                    "Oxytocin": 2,
-                    "Prolactin": 1,
-                    "Prolactin-Inhibiting Factor": 2
-                },
-                "Neuroblastoma": 1,
-                "Pheochromocytoma": 1,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Deficiency of Pituitary Hormones": 1
-                },
-                "Signaling Pathways of Endocrine System Hormones": {
-                    "cAMP": 1,
-                    "Intracellular Receptor": 1,
-                    "Nonreceptor Tyrosine Kinase": 1
-                },
-                "Thyroid Hormones": 3
+                "Hypoparathyroidism": 1,
+                "Adrenal Gland": 12,
+                "Pancreas": 6
             },
             "Embryology": {
-                "Adrenal Gland": 2,
-                "Pancreas": 1,
                 "Pituitary Gland": 2,
                 "Thyroid Development": 16,
-                "Thyroid Gland": 1
-            },
-            "Genetics": {
-                "Acromegaly": 1,
-                "Adrenal Gland Disorders": {
-                    "Congenital Adrenal Hyperplasia": 1
-                },
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 1,
-                "Familial Hypocalciuric Hypercalcemia": 1,
-                "Growth Hormone": 1
-            },
-            "Gynecology": {
-                "Adrenal Gland Disorders": {
-                    "Cushing Syndrome": 2,
-                    "Hyperaldosteronism": 1
-                }
+                "Thyroid Gland": 1,
+                "Adrenal Gland": 2,
+                "Pancreas": 1
             },
             "Medicine": {
+                "Parathyroid Gland": 1,
+                "Pituitary Gland": 3,
+                "Hypothalamic Pituitary Hormones": {
+                    "Prolactin": 1
+                },
+                "Hypothalamus": 1,
+                "Hypopituitarism": 2,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Deficiency of Pituitary Hormones": 13,
+                    "Diabetes Insipidus": 3,
+                    "Excess of Pituitary Hormones": 8,
+                    "Hyperprolactinemia": 1,
+                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 9
+                },
+                "Prolactin": 2,
+                "Thyroid Disorders": {
+                    "Hyperthyroidism and Thyrotoxicosis": 2,
+                    "Hypothyroidism": 13,
+                    "Thyroid Neoplasms": 2,
+                    "Thyroid Physiology": 3,
+                    "Thyroiditis": 17
+                },
+                "Thyroid Gland": 3,
+                "Thyroid Adenoma": 1,
+                "Thyroid Cancer": {
+                    "Papillary Carcinoma": 2
+                },
+                "Bone and Mineral Disorders": {
+                    "Hyperparathyroidism": 7,
+                    "Osteoporosis": 8,
+                    "Paget Disease of Bone": 9
+                },
+                "Hypoparathyroidism": 3,
                 "Adrenal Gland": 3,
                 "Adrenal Gland Disorders": {
                     "Adrenal Insufficiency": 10,
@@ -4060,116 +4032,39 @@
                     "Hyperaldosteronism": 13,
                     "Pheochromocytoma": 19
                 },
-                "Bone and Mineral Disorders": {
-                    "Hyperparathyroidism": 7,
-                    "Osteoporosis": 8,
-                    "Paget Disease of Bone": 9
-                },
-                "Carcinoid Tumors": 1,
                 "Cortisol": 2,
+                "Multiple Endocrine System Neoplasias": 3,
+                "Carcinoid Tumors": 1,
+                "Insulin": 6,
                 "Diabetes Mellitus": 1,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 3,
+                    "Hyperosmolar Hyperglycemic State": 1
+                },
                 "Disorders of Glucose Metabolism": {
                     "Diabetes Mellitus": 26,
                     "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
                     "Hypoglycemia": 5,
                     "Metabolic Syndrome": 15
-                },
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 3,
-                    "Hyperosmolar Hyperglycemic State": 1
-                },
-                "Hypoparathyroidism": 3,
-                "Hypopituitarism": 2,
-                "Hypothalamic Pituitary Hormones": {
-                    "Prolactin": 1
-                },
-                "Hypothalamus": 1,
-                "Insulin": 6,
-                "Multiple Endocrine System Neoplasias": 3,
-                "Parathyroid Gland": 1,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Deficiency of Pituitary Hormones": 13,
-                    "Diabetes Insipidus": 3,
-                    "Excess of Pituitary Hormones": 8,
-                    "Hyperprolactinemia": 1,
-                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 9
-                },
-                "Pituitary Gland": 3,
-                "Prolactin": 2,
-                "Thyroid Adenoma": 1,
-                "Thyroid Cancer": {
-                    "Papillary Carcinoma": 2
-                },
-                "Thyroid Disorders": {
-                    "Hyperthyroidism and Thyrotoxicosis": 2,
-                    "Hypothyroidism": 13,
-                    "Thyroid Neoplasms": 2,
-                    "Thyroid Physiology": 3,
-                    "Thyroiditis": 17
-                },
-                "Thyroid Gland": 3
-            },
-            "Microbiology": {
-                "Adrenal Gland Disorders": {
-                    "Cushing Syndrome": 3
-                },
-                "Adrenal Insufficiency": 2,
-                "Cushing Syndrome": 1,
-                "Diabetes Mellitus": 1,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1
-                },
-                "Hypothalamic Pituitary Hormones": {
-                    "Oxytocin": 1
-                },
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 2
-                },
-                "Pancreatic Islet Cell Tumors": {
-                    "Somatostatinoma": 2
-                },
-                "Primary Polydipsia and Diabetes Insipidus": 1,
-                "Signaling Pathways of Endocrine System Hormones": {
-                    "Intracellular Receptor": 1
-                },
-                "Thyroid Cancer": {
-                    "Undifferentiated / Anaplastic Carcinoma": 1
-                }
-            },
-            "Obstetrics": {
-                "Adrenal Gland Disorders": {
-                    "Adrenal Insufficiency": 1,
-                    "Pheochromocytoma": 1
-                },
-                "Disorders of Glucose Metabolism": {
-                    "Diabetes Mellitus": 1,
-                    "Metabolic Syndrome": 1
-                }
-            },
-            "Oncology": {
-                "Thyroid Cancer": {
-                    "Medullary Carcinoma": 1
                 }
             },
             "Pathology": {
+                "Pituitary Gland": 1,
                 "Acromegaly": 9,
-                "Adrenal Insufficiency": 6,
-                "Bone and Mineral Disorders": {
-                    "Osteoporosis": 1
+                "Hypopituitarism": 9,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Diabetes Insipidus": 2
                 },
-                "Calcitonin": 4,
-                "Carcinoid Tumors": 4,
-                "Cortisol": 6,
-                "Cushing Syndrome": 31,
-                "Diabetes Mellitus": 55,
-                "Disorders of Glucose Metabolism": {
-                    "Hypoglycemia": 3
+                "Primary Polydipsia and Diabetes Insipidus": 9,
+                "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 8,
+                "Thyroid Disorders": {
+                    "Hypothyroidism": 23
                 },
-                "Glucagon": 1,
-                "Hyperaldosteronism": 2,
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 24,
-                    "Hyperosmolar Hyperglycemic State": 4
+                "Thyroid Gland": 1,
+                "Thyroid Hormones": 1,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 20,
+                    "Subacute Granulomatous Thyroiditis": 1
                 },
                 "Hyperthyroidism": {
                     "Graves Disease": 54,
@@ -4177,25 +4072,6 @@
                     "Thyroid Storm": 24,
                     "Toxic Multinodular Goiter": 1
                 },
-                "Hypoglycemia in Diabetes Mellitus": 2,
-                "Hypoparathyroidism": 5,
-                "Hypopituitarism": 9,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 20,
-                    "Subacute Granulomatous Thyroiditis": 1
-                },
-                "Insulin": 7,
-                "Neuroblastoma": 5,
-                "Pancreatic Islet Cell Tumors": {
-                    "Insulinoma": 3
-                },
-                "Pheochromocytoma": 23,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Diabetes Insipidus": 2
-                },
-                "Pituitary Gland": 1,
-                "Primary Polydipsia and Diabetes Insipidus": 9,
-                "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 8,
                 "Thyroid Adenoma": 2,
                 "Thyroid Cancer": {
                     "Follicular Carcinoma": 24,
@@ -4203,107 +4079,38 @@
                     "Papillary Carcinoma": 18,
                     "Undifferentiated / Anaplastic Carcinoma": 5
                 },
-                "Thyroid Disorders": {
-                    "Hypothyroidism": 23
-                },
-                "Thyroid Gland": 1,
-                "Thyroid Hormones": 1,
-                "Zollinger-Ellison Syndrome": 1
-            },
-            "Pediatrics": {
-                "Adrenal Gland Disorders": {
-                    "Adrenal Insufficiency": 1,
-                    "Congenital Adrenal Hyperplasia": 2
-                },
-                "Bone and Mineral Disorders": {
-                    "Hyperparathyroidism": 1,
-                    "Osteoporosis": 3,
-                    "Paget Disease of Bone": 1
-                },
-                "Disorders of Glucose Metabolism": {
-                    "Diabetes Mellitus": 1,
-                    "Hypoglycemia": 2
-                },
-                "Multiple Endocrine System Neoplasias": 1,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Hyperprolactinemia": 1,
-                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
-                },
-                "Thyroid Disorders": {
-                    "Hypothyroidism": 1,
-                    "Thyroiditis": 1
-                },
-                "Thyroid Gland": 2
-            },
-            "Pharmacology": {
-                "Adrenal Gland Disorders": {
-                    "Cushing Syndrome": 2,
-                    "Pheochromocytoma": 2
-                },
-                "Cinacalcet": 1,
-                "Cortisol": 1,
-                "Diabetes Mellitus": 11,
-                "Diabetes Mellitus Therapy": 97,
-                "Disorders of Glucose Metabolism": {
-                    "Hypoglycemia": 7
-                },
-                "Fludrocortisone": 1,
-                "Glucagon": 1,
-                "Hyperthyroidism": {
-                    "Graves Disease": 1
-                },
-                "Hypothalamic Pituitary Hormones": {
-                    "GnRH": 4,
-                    "Prolactin": 4
-                },
-                "Hypothalamic/Pituitary Drugs": 7,
-                "Insulin": 11,
-                "Levothyroxine, Liothyronine": 9,
-                "Neuroblastoma": 1,
-                "Pituitary and Hypothalamic Disorders": {
-                    "Diabetes Insipidus": 4,
-                    "Hyperprolactinemia": 1
-                },
-                "Sevelamer": 1,
-                "Signaling Pathways of Endocrine System Hormones": {
-                    "cAMP": 2
-                },
-                "Thionamides": 32,
-                "Thyroid Disorders": {
-                    "Hypothyroidism": 8,
-                    "Thyroiditis": 1
-                }
-            },
-            "Physiology": {
-                "Acromegaly": 1,
-                "Adrenal Gland": 2,
-                "Adrenal Gland Disorders": {
-                    "Adrenal Insufficiency": 1,
-                    "Cushing Syndrome": 1
-                },
-                "Adrenal Insufficiency": 1,
-                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 5,
-                "Antidiuretic Hormone": 2,
-                "Appetite Regulation": {
-                    "Endocannabinoids": 1,
-                    "Ghrelin": 1,
-                    "Leptin": 1
-                },
                 "Bone and Mineral Disorders": {
                     "Osteoporosis": 1
                 },
-                "Calcitonin": 5,
-                "Calcium Homeostasis": 20,
-                "Cortisol": 39,
-                "Familial Hypocalciuric Hypercalcemia": 1,
-                "Glucagon": 30,
-                "Growth Hormone": 17,
-                "Hyperaldosteronism": 1,
-                "Hyperglycemic Emergencies": {
-                    "Diabetic Ketoacidosis": 2
+                "Calcitonin": 4,
+                "Hypoparathyroidism": 5,
+                "Adrenal Insufficiency": 6,
+                "Cortisol": 6,
+                "Cushing Syndrome": 31,
+                "Hyperaldosteronism": 2,
+                "Neuroblastoma": 5,
+                "Pheochromocytoma": 23,
+                "Carcinoid Tumors": 4,
+                "Glucagon": 1,
+                "Insulin": 7,
+                "Pancreatic Islet Cell Tumors": {
+                    "Insulinoma": 3
                 },
-                "Hyperparathyroidism": 7,
-                "Hypoparathyroidism": 2,
+                "Zollinger-Ellison Syndrome": 1,
+                "Diabetes Mellitus": 55,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 24,
+                    "Hyperosmolar Hyperglycemic State": 4
+                },
+                "Hypoglycemia in Diabetes Mellitus": 2,
+                "Disorders of Glucose Metabolism": {
+                    "Hypoglycemia": 3
+                }
+            },
+            "Physiology": {
+                "Parathyroid Gland": 7,
+                "Pituitary Gland": 2,
+                "Antidiuretic Hormone": 2,
                 "Hypothalamic Pituitary Hormones": {
                     "ADH": 24,
                     "CRH": 4,
@@ -4315,17 +4122,50 @@
                     "TRH": 3
                 },
                 "Hypothalamus": 7,
-                "Hypothyroidism": {
-                    "Hashimoto Thyroiditis": 1
-                },
-                "Insulin": 53,
-                "Parathyroid Gland": 7,
-                "Parathyroid Hormones": 38,
+                "Acromegaly": 1,
+                "Growth Hormone": 17,
                 "Pituitary and Hypothalamic Disorders": {
                     "Diabetes Insipidus": 8
                 },
-                "Pituitary Gland": 2,
                 "Prolactin": 32,
+                "Thyroid Disorders": {
+                    "Hypothyroidism": 9,
+                    "Thyroiditis": 5
+                },
+                "Thyroid Gland": 2,
+                "Thyroid Hormones": 47,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 1
+                },
+                "Thyroid Adenoma": 2,
+                "Bone and Mineral Disorders": {
+                    "Osteoporosis": 1
+                },
+                "Calcitonin": 5,
+                "Calcium Homeostasis": 20,
+                "Familial Hypocalciuric Hypercalcemia": 1,
+                "Hyperparathyroidism": 7,
+                "Hypoparathyroidism": 2,
+                "Parathyroid Hormones": 38,
+                "Adrenal Gland": 2,
+                "Adrenal Gland Disorders": {
+                    "Adrenal Insufficiency": 1,
+                    "Cushing Syndrome": 1
+                },
+                "Adrenal Insufficiency": 1,
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 5,
+                "Cortisol": 39,
+                "Hyperaldosteronism": 1,
+                "Appetite Regulation": {
+                    "Endocannabinoids": 1,
+                    "Ghrelin": 1,
+                    "Leptin": 1
+                },
+                "Glucagon": 30,
+                "Insulin": 53,
+                "Hyperglycemic Emergencies": {
+                    "Diabetic Ketoacidosis": 2
+                },
                 "Signaling Pathways of Endocrine System Hormones": {
                     "cAMP": 7,
                     "cGMP": 1,
@@ -4333,31 +4173,155 @@
                     "IP3": 3,
                     "Nonreceptor Tyrosine Kinase": 2,
                     "Receptor Tyrosine Kinase": 3
+                }
+            },
+            "Biochemistry": {
+                "Hypothalamic Pituitary Hormones": {
+                    "ADH": 2,
+                    "Oxytocin": 2,
+                    "Prolactin": 1,
+                    "Prolactin-Inhibiting Factor": 2
                 },
-                "Thyroid Adenoma": 2,
+                "Hypopituitarism": 1,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Deficiency of Pituitary Hormones": 1
+                },
+                "Thyroid Hormones": 3,
+                "Hyperthyroidism": {
+                    "Graves Disease": 1
+                },
+                "Calcium Homeostasis": 4,
+                "Familial Hypocalciuric Hypercalcemia": 2,
+                "Adrenal Insufficiency": 3,
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 13,
+                "Cortisol": 11,
+                "Hyperaldosteronism": 1,
+                "Neuroblastoma": 1,
+                "Pheochromocytoma": 1,
+                "Appetite Regulation": {
+                    "Ghrelin": 1
+                },
+                "Carcinoid Tumors": 1,
+                "Glucagon": 8,
+                "Signaling Pathways of Endocrine System Hormones": {
+                    "cAMP": 1,
+                    "Intracellular Receptor": 1,
+                    "Nonreceptor Tyrosine Kinase": 1
+                },
+                "Disorders of Glucose Metabolism": {
+                    "Diabetes Mellitus": 1,
+                    "Hypoglycemia": 1
+                }
+            },
+            "Microbiology": {
+                "Hypothalamic Pituitary Hormones": {
+                    "Oxytocin": 1
+                },
+                "Primary Polydipsia and Diabetes Insipidus": 1,
+                "Hypothyroidism": {
+                    "Hashimoto Thyroiditis": 2
+                },
+                "Thyroid Cancer": {
+                    "Undifferentiated / Anaplastic Carcinoma": 1
+                },
+                "Adrenal Gland Disorders": {
+                    "Cushing Syndrome": 3
+                },
+                "Adrenal Insufficiency": 2,
+                "Cushing Syndrome": 1,
+                "Pancreatic Islet Cell Tumors": {
+                    "Somatostatinoma": 2
+                },
+                "Diabetes Mellitus": 1,
+                "Signaling Pathways of Endocrine System Hormones": {
+                    "Intracellular Receptor": 1
+                },
+                "Disorders of Glucose Metabolism": {
+                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1
+                }
+            },
+            "Pharmacology": {
+                "Hypothalamic Pituitary Hormones": {
+                    "GnRH": 4,
+                    "Prolactin": 4
+                },
+                "Hypothalamic/Pituitary Drugs": 7,
+                "Pituitary and Hypothalamic Disorders": {
+                    "Diabetes Insipidus": 4,
+                    "Hyperprolactinemia": 1
+                },
                 "Thyroid Disorders": {
-                    "Hypothyroidism": 9,
-                    "Thyroiditis": 5
+                    "Hypothyroidism": 8,
+                    "Thyroiditis": 1
+                },
+                "Hyperthyroidism": {
+                    "Graves Disease": 1
+                },
+                "Levothyroxine, Liothyronine": 9,
+                "Thionamides": 32,
+                "Cinacalcet": 1,
+                "Sevelamer": 1,
+                "Adrenal Gland Disorders": {
+                    "Cushing Syndrome": 2,
+                    "Pheochromocytoma": 2
+                },
+                "Cortisol": 1,
+                "Fludrocortisone": 1,
+                "Neuroblastoma": 1,
+                "Glucagon": 1,
+                "Insulin": 11,
+                "Diabetes Mellitus": 11,
+                "Diabetes Mellitus Therapy": 97,
+                "Signaling Pathways of Endocrine System Hormones": {
+                    "cAMP": 2
+                },
+                "Disorders of Glucose Metabolism": {
+                    "Hypoglycemia": 7
+                }
+            },
+            "Anesthesia": {
+                "Pituitary and Hypothalamic Disorders": {
+                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
+                },
+                "Adrenal Gland Disorders": {
+                    "Pheochromocytoma": 1
+                }
+            },
+            "Genetics": {
+                "Acromegaly": 1,
+                "Growth Hormone": 1,
+                "Familial Hypocalciuric Hypercalcemia": 1,
+                "Adrenal Gland Disorders": {
+                    "Congenital Adrenal Hyperplasia": 1
+                },
+                "Adrenal Steroids and Congenital Adrenal Hyperplasia": 1
+            },
+            "Pediatrics": {
+                "Pituitary and Hypothalamic Disorders": {
+                    "Hyperprolactinemia": 1,
+                    "Syndrome of Inappropriate Antidiuretic Hormone Secretion": 1
+                },
+                "Thyroid Disorders": {
+                    "Hypothyroidism": 1,
+                    "Thyroiditis": 1
                 },
                 "Thyroid Gland": 2,
-                "Thyroid Hormones": 47
-            },
-            "Surgery": {
-                "Adrenal Gland": 1,
-                "Adrenal Gland Disorders": {
-                    "Hyperaldosteronism": 1
-                },
                 "Bone and Mineral Disorders": {
-                    "Osteoporosis": 1,
+                    "Hyperparathyroidism": 1,
+                    "Osteoporosis": 3,
                     "Paget Disease of Bone": 1
                 },
-                "Calcitonin": 1,
-                "Disorders of Glucose Metabolism": {
-                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
-                    "Metabolic Syndrome": 1
+                "Adrenal Gland Disorders": {
+                    "Adrenal Insufficiency": 1,
+                    "Congenital Adrenal Hyperplasia": 2
                 },
-                "Hypoparathyroidism": 1,
-                "Insulin": 1,
+                "Multiple Endocrine System Neoplasias": 1,
+                "Disorders of Glucose Metabolism": {
+                    "Diabetes Mellitus": 1,
+                    "Hypoglycemia": 2
+                }
+            },
+            "Surgery": {
                 "Pituitary and Hypothalamic Disorders": {
                     "Deficiency of Pituitary Hormones": 1
                 },
@@ -4365,6 +4329,42 @@
                     "Hypothyroidism": 2,
                     "Thyroid Physiology": 1,
                     "Thyroiditis": 2
+                },
+                "Bone and Mineral Disorders": {
+                    "Osteoporosis": 1,
+                    "Paget Disease of Bone": 1
+                },
+                "Calcitonin": 1,
+                "Hypoparathyroidism": 1,
+                "Adrenal Gland": 1,
+                "Adrenal Gland Disorders": {
+                    "Hyperaldosteronism": 1
+                },
+                "Insulin": 1,
+                "Disorders of Glucose Metabolism": {
+                    "Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar Syndrome": 1,
+                    "Metabolic Syndrome": 1
+                }
+            },
+            "Oncology": {
+                "Thyroid Cancer": {
+                    "Medullary Carcinoma": 1
+                }
+            },
+            "Gynecology": {
+                "Adrenal Gland Disorders": {
+                    "Cushing Syndrome": 2,
+                    "Hyperaldosteronism": 1
+                }
+            },
+            "Obstetrics": {
+                "Adrenal Gland Disorders": {
+                    "Adrenal Insufficiency": 1,
+                    "Pheochromocytoma": 1
+                },
+                "Disorders of Glucose Metabolism": {
+                    "Diabetes Mellitus": 1,
+                    "Metabolic Syndrome": 1
                 }
             }
         },
