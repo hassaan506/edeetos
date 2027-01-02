@@ -1600,7 +1600,7 @@
                 "Wolff-Parkinson-White Syndrome": 1
             },
             "Endocrine System": {
-                "Parathyroid Gland": 6,
+                "Parathyroid Gland": 5,
                 "Pituitary Gland": 6,
                 "Hypothalamus": 1,
                 "Prolactin": 1,
@@ -2079,7 +2079,8 @@
                 }
             },
             "Endocrine System": {
-                "Pituitary Gland": 2,
+                "Thymus": 1,
+                "Pituitary Gland": 1,
                 "Thyroid Development": 16,
                 "Thyroid Gland": 1,
                 "Adrenal Gland": 2,
@@ -2547,6 +2548,9 @@
             },
             "Cell Biology": {
                 "Unknown Topic": 12
+            },
+            "General Pathology": {
+                "Cell Devision": 1
             },
             "Endocrine System": {
                 "Pituitary Gland": 1,
@@ -3968,7 +3972,7 @@
         },
         "Endocrine System": {
             "Anatomy": {
-                "Parathyroid Gland": 6,
+                "Parathyroid Gland": 5,
                 "Pituitary Gland": 6,
                 "Hypothalamus": 1,
                 "Prolactin": 1,
@@ -3984,7 +3988,8 @@
                 "Pancreas": 6
             },
             "Embryology": {
-                "Pituitary Gland": 2,
+                "Thymus": 1,
+                "Pituitary Gland": 1,
                 "Thyroid Development": 16,
                 "Thyroid Gland": 1,
                 "Adrenal Gland": 2,
